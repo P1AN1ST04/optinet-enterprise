@@ -11,8 +11,7 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 | --- | --- |
 | Product Owner | Jafet Benjamin Tongombol Huerta |
 | Scrum Master | Walter Angel Espinoza Bailon |
-| Lead Software Engineer (JavaFX / Backend MVC) | Michel Portocarrero Rodriguez |
-| Database Engineer & DBA | Diego Orlando Gamarra Cruz |
+| Lead Software Engineer (JavaFX / Backend MVC) y DBA | Michel Portocarrero Rodriguez |
 | QA & Testing | Segundo Eugenio Condezo |
 
 ## Tecnologías
