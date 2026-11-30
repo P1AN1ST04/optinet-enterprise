@@ -11,8 +11,7 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 | --- | --- |
 | Product Owner | Jafet Benjamin Tongombol Huerta |
 | Scrum Master | Walter Angel Espinoza Bailon |
-| Lead Software Engineer (JavaFX / Backend MVC) | Michel Portocarrero Rodriguez |
-| Database Engineer & DBA | Diego Orlando Gamarra Cruz |
+| Lead Software Engineer (JavaFX / Backend MVC) y DBA | Michel Portocarrero Rodriguez |
 | QA & Testing | Segundo Eugenio Condezo |
 
 ## Tecnologías
@@ -20,13 +19,13 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 | Aspecto | Tecnología |
 | --- | --- |
 | Lenguaje | Java |
-| JDK | 21 |
-| Interfaz | JavaFX 21 + FXML + CSS (SceneBuilder) |
-| Arquitectura | MVC + capa de Servicio + DAO |
+| JDK | 21 (21.0.12) |
+| Interfaz | JavaFX 21 + FXML + CSS (Gluon Scene Builder) |
+| Arquitectura | MVC (paquetes modelo, vista, controlador y datos) + capa de servicio |
 | Base de datos | Microsoft SQL Server 2022, mediante JDBC (mssql-jdbc) y PreparedStatement |
 | Pool de conexiones | HikariCP |
 | Build | Apache Maven |
-| IDE | IntelliJ IDEA Community Edition 2025.2 |
+| IDE | IntelliJ IDEA 2025.3.6.1 |
 | Gestión ágil | Scrum en Linear (vinculado a este repositorio) |
 
 ## Estructura del repositorio
@@ -34,15 +33,15 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 ```
 optinet-enterprise/
 ├── src/
-│   ├── main/java/pe/edu/uni/optinet/
+│   ├── main/java/edu/uni/optinet/
+│   │   ├── MainApp.java   Clase de arranque JavaFX
+│   │   ├── Launcher.java  Clase que se ejecuta (Run en IntelliJ y .jar)
 │   │   ├── modelo/        Entidades del dominio (Nodo, OrdenTrabajo, Repuesto, Ticket, Usuario...)
-│   │   ├── dao/           Interfaces DAO
-│   │   ├── dao/impl/      Implementaciones JDBC con PreparedStatement
-│   │   ├── servicio/      Lógica y reglas de negocio
-│   │   ├── controlador/   Controladores JavaFX (solo eventos de UI)
-│   │   └── util/          ConexionBD (HikariCP) y utilidades
-│   ├── main/resources/pe/edu/uni/optinet/
-│   │   ├── vista/         Vistas FXML
+│   │   ├── datos/         ConexionBD y DAO con PreparedStatement
+│   │   ├── servicio/      Reglas de negocio (BCrypt, SLA, stock, validaciones)
+│   │   └── controlador/   Controladores JavaFX (solo eventos de la vista)
+│   ├── main/resources/edu/uni/optinet/
+│   │   ├── vista/         Vistas FXML (Login.fxml, Principal.fxml...)
 │   │   └── css/           Hojas de estilo
 │   └── test/java/         Pruebas JUnit 5 + Mockito
 ├── db-backup/             Backup .bak de SQL Server y scripts SQL
@@ -71,7 +70,7 @@ WITH REPLACE;
 1. Instalar **JDK 21** y **SQL Server 2022**.
 2. Restaurar la base de datos (ver sección anterior).
 3. Copiar `src/main/resources/db.properties.example` como `db.properties` en la misma carpeta y poner el usuario y la contraseña de su SQL Server.
-4. Abrir el proyecto en IntelliJ IDEA como proyecto Maven y ejecutar `pe.edu.uni.optinet.App`, o desde la terminal:
+4. Abrir la carpeta del proyecto en IntelliJ IDEA (se detecta como proyecto Maven) y ejecutar la clase `edu.uni.optinet.Launcher`, o desde la terminal:
 
 ```bash
 mvn javafx:run

@@ -15,4 +15,4 @@ FROM DISK = 'C:\ruta\a\optinet-enterprise\db-backup\OptiNetDB.bak'
 WITH REPLACE;
 ```
 
-Responsable: Diego Gamarra (DBA).
+Responsables: Michel Portocarrero (scripts SQL) y Segundo Condezo (backup .bak y prueba de restauración).
