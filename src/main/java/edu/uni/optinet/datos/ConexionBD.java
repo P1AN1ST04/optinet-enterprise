@@ -1,4 +1,4 @@
-package pe.edu.uni.optinet.util;
+package edu.uni.optinet.datos;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,40 +12,44 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 /**
- * Pool de conexiones a SQL Server 2022 con HikariCP (Singleton).
+ * Único punto del sistema que sabe conectarse a SQL Server (Singleton, Guía 05).
  *
- * Lee la configuración de db.properties:
- *  1. Primero busca ./db.properties junto al .jar (para la PC de despliegue).
- *  2. Si no existe, usa el db.properties del classpath (src/main/resources).
- * Copiar db.properties.example como db.properties y poner los datos locales.
+ * Usa un pool de conexiones HikariCP. Las credenciales NO están en el código:
+ * se leen de db.properties, que está excluido por .gitignore (Guía 05 y semana 9).
+ *  1. Primero busca ./db.properties junto al .jar (PC de despliegue).
+ *  2. Si no existe, usa src/main/resources/db.properties.
+ * Para crearlo, copie db.properties.example como db.properties.
+ *
+ * Cada DAO pide una conexión con obtener() dentro de un try-with-resources;
+ * al cerrarla, la conexión vuelve al pool.
  */
 public final class ConexionBD {
 
     private static final String ARCHIVO = "db.properties";
-    private static HikariDataSource dataSource;
+    private static HikariDataSource pool;
 
     private ConexionBD() {
     }
 
-    public static synchronized Connection getConexion() throws SQLException {
-        if (dataSource == null || dataSource.isClosed()) {
-            dataSource = new HikariDataSource(crearConfig());
+    public static synchronized Connection obtener() throws SQLException {
+        if (pool == null || pool.isClosed()) {
+            pool = new HikariDataSource(crearConfiguracion());
         }
-        return dataSource.getConnection();
+        return pool.getConnection();
     }
 
     public static synchronized void cerrar() {
-        if (dataSource != null && !dataSource.isClosed()) {
-            dataSource.close();
+        if (pool != null && !pool.isClosed()) {
+            pool.close();
         }
     }
 
-    private static HikariConfig crearConfig() {
+    private static HikariConfig crearConfiguracion() {
         Properties props = cargarPropiedades();
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(props.getProperty("db.url"));
         config.setUsername(props.getProperty("db.usuario"));
-        config.setPassword(props.getProperty("db.password"));
+        config.setPassword(props.getProperty("db.clave"));
         config.setMaximumPoolSize(Integer.parseInt(props.getProperty("db.pool.max", "10")));
         config.setPoolName("OptiNetPool");
         return config;
