@@ -26,7 +26,7 @@ public class LoginController {
         try {
             ResultadoLogin resultado = authService.autenticar(txtUsuario.getText(), txtPassword.getText());
             if (resultado.esExitoso()) {
-                Navegacion.cambiarEscena(txtUsuario, "Principal.fxml", MainApp.TITULO, 1180, 720, true);
+                Navegacion.cambiarEscena(txtUsuario, "Principal.fxml", MainApp.TITULO, 1280, 760, true);
             } else {
                 lblMensaje.setText(resultado.mensaje());
                 txtPassword.clear();
