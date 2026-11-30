@@ -1,0 +1,6 @@
+# Copiar este archivo como db.properties (misma carpeta) y poner los datos de su SQL Server.
+# db.properties NO se sube a GitHub (está en .gitignore).
+db.url=jdbc:sqlserver://localhost:1433;databaseName=OptiNetDB;encrypt=true;trustServerCertificate=true
+db.usuario=sa
+db.password=CAMBIAR
+db.pool.max=10

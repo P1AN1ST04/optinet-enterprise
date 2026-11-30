@@ -1,0 +1,29 @@
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+}
+
+.login-root {
+    -fx-background-color: #f4f6f9;
+}
+
+.titulo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3a5f;
+}
+
+.subtitulo {
+    -fx-text-fill: #5b6b7f;
+}
+
+.btn-primario {
+    -fx-background-color: #1f3a5f;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 0 8 0;
+}
+
+.mensaje-error {
+    -fx-text-fill: #c0392b;
+}

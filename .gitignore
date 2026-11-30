@@ -1,0 +1,32 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# NetBeans / Eclipse / VS Code
+nbproject/private/
+.classpath
+.project
+.settings/
+.vscode/
+
+# Herramientas de IA / asistentes
+.claude/
+CLAUDE.md
+.cursor/
+.copilot/
+
+# Configuración local con credenciales
+db.properties
+!db.properties.example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
