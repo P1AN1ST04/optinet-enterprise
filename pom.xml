@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>pe.edu.uni</groupId>
+    <groupId>edu.uni</groupId>
     <artifactId>optinet-enterprise</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
@@ -15,7 +15,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.5</javafx.version>
         <junit.version>5.11.3</junit.version>
-        <main.class>pe.edu.uni.optinet.Launcher</main.class>
+        <main.class>edu.uni.optinet.Launcher</main.class>
     </properties>
 
     <dependencies>
@@ -93,7 +93,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>pe.edu.uni.optinet.App</mainClass>
+                    <mainClass>edu.uni.optinet.MainApp</mainClass>
                 </configuration>
             </plugin>
             <!-- mvn package genera target/optinet-enterprise-1.0.0-jar-with-dependencies.jar -->
