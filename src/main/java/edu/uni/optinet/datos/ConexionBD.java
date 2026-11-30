@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.Properties;
 
 import com.zaxxer.hikari.HikariConfig;
@@ -26,16 +28,46 @@ import com.zaxxer.hikari.HikariDataSource;
 public final class ConexionBD {
 
     private static final String ARCHIVO = "db.properties";
+    private static final String SQL_CONTEXTO =
+            "EXEC sp_set_session_context @key = N'usuario_app', @value = ?";
+
     private static HikariDataSource pool;
+    private static volatile String usuarioApp;
 
     private ConexionBD() {
     }
 
-    public static synchronized Connection obtener() throws SQLException {
+    /**
+     * Entrega una conexión del pool. Antes de entregarla fija en SQL Server el
+     * usuario de la aplicación (SESSION_CONTEXT 'usuario_app'), que los
+     * triggers de auditoría guardan en la tabla Auditoria.
+     */
+    public static Connection obtener() throws SQLException {
+        Connection con = pool().getConnection();
+        try (PreparedStatement ps = con.prepareStatement(SQL_CONTEXTO)) {
+            if (usuarioApp == null) {
+                ps.setNull(1, Types.NVARCHAR);
+            } else {
+                ps.setString(1, usuarioApp);
+            }
+            ps.execute();
+        } catch (SQLException e) {
+            con.close();
+            throw e;
+        }
+        return con;
+    }
+
+    /** Lo llama la capa de servicio al iniciar y cerrar sesión. */
+    public static void setUsuarioApp(String nombreUsuario) {
+        usuarioApp = nombreUsuario;
+    }
+
+    private static synchronized HikariDataSource pool() {
         if (pool == null || pool.isClosed()) {
             pool = new HikariDataSource(crearConfiguracion());
         }
-        return pool.getConnection();
+        return pool;
     }
 
     public static synchronized void cerrar() {
