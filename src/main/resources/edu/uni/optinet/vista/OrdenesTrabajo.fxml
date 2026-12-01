@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uni.optinet.controlador.OrdenesTrabajoController" styleClass="modulo">
+    <top>
+        <VBox spacing="10">
+            <padding><Insets bottom="10"/></padding>
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Órdenes de Trabajo de Mantenimiento" styleClass="modulo-titulo"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblTotal" styleClass="subtitulo"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <ComboBox fx:id="cboFiltroEstado" promptText="Estado" prefWidth="190"/>
+                <CheckBox fx:id="chkSoloAbiertas" text="Solo abiertas" selected="true"/>
+                <Button text="Actualizar" onAction="#onActualizar" styleClass="btn-primario"/>
+                <Button text="Limpiar" onAction="#onLimpiarFiltros" styleClass="btn-secundario"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tablaOT">
+            <columns>
+                <TableColumn fx:id="colCodigo" text="N° OT" prefWidth="80"/>
+                <TableColumn fx:id="colNodo" text="Nodo" prefWidth="95"/>
+                <TableColumn fx:id="colTipo" text="Tipo" prefWidth="85"/>
+                <TableColumn fx:id="colPrioridad" text="Prior." prefWidth="50"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                <TableColumn fx:id="colCuadrilla" text="Cuadrilla" prefWidth="115"/>
+                <TableColumn fx:id="colLimite" text="Límite SLA" prefWidth="110"/>
+                <TableColumn fx:id="colSLA" text="SLA" prefWidth="80"/>
+            </columns>
+            <placeholder><Label text="No hay órdenes de trabajo para mostrar."/></placeholder>
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+        </TableView>
+    </center>
+
+    <right>
+        <TabPane fx:id="tabs" prefWidth="350" minWidth="350" tabClosingPolicy="UNAVAILABLE">
+            <BorderPane.margin><Insets left="12"/></BorderPane.margin>
+
+            <Tab fx:id="tabGestion" text="OT seleccionada">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox spacing="10" styleClass="panel-formulario">
+                        <Label fx:id="lblDetalleTitulo" text="Seleccione una OT" styleClass="modulo-titulo"/>
+                        <Label fx:id="lblDetalle" wrapText="true"/>
+                        <Separator/>
+                        <Label text="Cuadrilla asignada" styleClass="subtitulo"/>
+                        <HBox spacing="8">
+                            <ComboBox fx:id="cboAsignarCuadrilla" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button fx:id="btnAsignar" minWidth="-Infinity" text="Asignar" onAction="#onAsignar" styleClass="btn-secundario"/>
+                        </HBox>
+                        <Label text="Avance del trabajo" styleClass="subtitulo"/>
+                        <HBox spacing="8">
+                            <Button fx:id="btnIniciar" minWidth="-Infinity" text="Iniciar" onAction="#onIniciar" styleClass="btn-secundario"/>
+                            <Button fx:id="btnEspera" minWidth="-Infinity" text="En espera" onAction="#onEspera" styleClass="btn-secundario"/>
+                            <Button fx:id="btnCancelar" minWidth="-Infinity" text="Cancelar" onAction="#onCancelar" styleClass="btn-secundario"/>
+                        </HBox>
+                        <Separator/>
+                        <Label text="Cierre de la OT (supervisor)" styleClass="subtitulo"/>
+                        <TextArea fx:id="txtDiagnostico" promptText="Diagnóstico y trabajos realizados..." prefRowCount="4" wrapText="true"/>
+                        <Button fx:id="btnCerrar" text="Cerrar OT con firma" onAction="#onCerrar" styleClass="btn-primario" maxWidth="Infinity"/>
+                        <Label fx:id="lblMensajeGestion" wrapText="true"/>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <Tab fx:id="tabNueva" text="Nueva OT">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox spacing="10" styleClass="panel-formulario">
+                        <Label text="Nueva orden de trabajo" styleClass="modulo-titulo"/>
+                        <GridPane hgap="8" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="85" prefWidth="85"/>
+                                <ColumnConstraints hgrow="ALWAYS"/>
+                            </columnConstraints>
+                            <Label text="Nodo *" GridPane.rowIndex="0"/>
+                            <TextField fx:id="txtNodo" promptText="EB-LIM-001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Tipo *" GridPane.rowIndex="1"/>
+                            <ComboBox fx:id="cboTipo" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Prioridad *" GridPane.rowIndex="2"/>
+                            <ComboBox fx:id="cboPrioridad" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label text="Cuadrilla" GridPane.rowIndex="3"/>
+                            <ComboBox fx:id="cboCuadrilla" promptText="(sin asignar)" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                        </GridPane>
+                        <Label text="Descripción *"/>
+                        <TextArea fx:id="txtDescripcion" promptText="Falla detectada o trabajo a realizar..." prefRowCount="4" wrapText="true"/>
+                        <Label text="P1: 4 h · P2: 8 h · P3: 24 h · P4: 72 h de plazo SLA" styleClass="subtitulo" wrapText="true"/>
+                        <Button fx:id="btnCrear" text="Crear orden de trabajo" onAction="#onCrear" styleClass="btn-primario" maxWidth="Infinity"/>
+                        <Label fx:id="lblMensajeNueva" wrapText="true"/>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
+    </right>
+</BorderPane>
