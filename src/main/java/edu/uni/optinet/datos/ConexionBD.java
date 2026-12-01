@@ -83,6 +83,8 @@ public final class ConexionBD {
         config.setUsername(props.getProperty("db.usuario"));
         config.setPassword(props.getProperty("db.clave"));
         config.setMaximumPoolSize(Integer.parseInt(props.getProperty("db.pool.max", "10")));
+        // Si SQL Server no responde, avisar en 5 s en lugar de congelar la ventana 30 s
+        config.setConnectionTimeout(5_000);
         config.setPoolName("OptiNetPool");
         return config;
     }
