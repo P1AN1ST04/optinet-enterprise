@@ -95,6 +95,6 @@ public class OrdenTrabajo {
 
     @Override
     public String toString() {
-        return codigo;
+        return codigoNodo == null ? codigo : codigo + " · " + codigoNodo + " (" + prioridad + ")";
     }
 }
