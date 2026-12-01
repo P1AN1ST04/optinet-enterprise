@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="edu.uni.optinet.controlador.InventarioController" styleClass="modulo">
+    <top>
+        <VBox spacing="10">
+            <padding><Insets bottom="10"/></padding>
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Almacén e Inventario de Repuestos" styleClass="modulo-titulo"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblResumen" styleClass="subtitulo"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar" promptText="N° de parte o descripción..." prefWidth="240" onAction="#onFiltrar"/>
+                <ComboBox fx:id="cboFamilia" promptText="Familia" prefWidth="190"/>
+                <Button text="Filtrar" onAction="#onFiltrar" styleClass="btn-primario"/>
+                <Button text="Limpiar" onAction="#onLimpiarFiltros" styleClass="btn-secundario"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane orientation="VERTICAL" dividerPositions="0.62">
+            <TableView fx:id="tablaRepuestos">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="N° de parte" prefWidth="105"/>
+                    <TableColumn fx:id="colDescripcion" text="Descripción" prefWidth="220"/>
+                    <TableColumn fx:id="colFamilia" text="Familia" prefWidth="120"/>
+                    <TableColumn fx:id="colStock" text="Stock" prefWidth="55"/>
+                    <TableColumn fx:id="colMinimo" text="Mínimo" prefWidth="60"/>
+                    <TableColumn fx:id="colReorden" text="Reorden" prefWidth="60"/>
+                    <TableColumn fx:id="colAlerta" text="Alerta" prefWidth="85"/>
+                </columns>
+                <placeholder><Label text="No hay repuestos para mostrar."/></placeholder>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            </TableView>
+            <VBox spacing="6">
+                <padding><Insets top="6"/></padding>
+                <Label fx:id="lblHistorial" text="Historial de movimientos" styleClass="subtitulo"/>
+                <TableView fx:id="tablaMovimientos" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colMovFecha" text="Fecha" prefWidth="115"/>
+                        <TableColumn fx:id="colMovTipo" text="Tipo" prefWidth="65"/>
+                        <TableColumn fx:id="colMovCantidad" text="Cant." prefWidth="50"/>
+                        <TableColumn fx:id="colMovReferencia" text="OT / Guía" prefWidth="95"/>
+                        <TableColumn fx:id="colMovSerie" text="Serie / Lote" prefWidth="110"/>
+                        <TableColumn fx:id="colMovUsuario" text="Usuario" prefWidth="90"/>
+                    </columns>
+                    <placeholder><Label text="Seleccione un repuesto para ver sus movimientos."/></placeholder>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <right>
+        <ScrollPane fitToWidth="true" prefWidth="320" minWidth="320" hbarPolicy="NEVER" styleClass="edge-to-edge">
+            <BorderPane.margin><Insets left="12"/></BorderPane.margin>
+            <VBox spacing="10" styleClass="panel-formulario">
+                <Label text="Registrar movimiento" styleClass="modulo-titulo"/>
+                <Label fx:id="lblRepuesto" text="Seleccione un repuesto de la tabla." wrapText="true"/>
+                <HBox spacing="16">
+                    <fx:define><ToggleGroup fx:id="grupoTipo"/></fx:define>
+                    <RadioButton fx:id="rbSalida" text="Salida por OT" toggleGroup="$grupoTipo" selected="true"/>
+                    <RadioButton fx:id="rbEntrada" text="Entrada" toggleGroup="$grupoTipo"/>
+                </HBox>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="85" prefWidth="85"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label fx:id="lblOT" text="OT destino *" GridPane.rowIndex="0"/>
+                    <ComboBox fx:id="cboOT" promptText="Orden abierta" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <Label fx:id="lblGuia" text="Guía rem. *" GridPane.rowIndex="1"/>
+                    <TextField fx:id="txtGuia" promptText="GR-00000" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Cantidad *" GridPane.rowIndex="2"/>
+                    <TextField fx:id="txtCantidad" promptText="1" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <Label fx:id="lblSerie" text="N° de serie" GridPane.rowIndex="3"/>
+                    <TextField fx:id="txtSerie" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    <Label text="Lote" GridPane.rowIndex="4"/>
+                    <TextField fx:id="txtLote" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                    <Label text="Observación" GridPane.rowIndex="5"/>
+                    <TextField fx:id="txtObservacion" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                </GridPane>
+                <Button fx:id="btnRegistrar" text="Registrar" onAction="#onRegistrar" styleClass="btn-primario" maxWidth="Infinity"/>
+                <Label fx:id="lblMensaje" wrapText="true"/>
+            </VBox>
+        </ScrollPane>
+    </right>
+</BorderPane>
