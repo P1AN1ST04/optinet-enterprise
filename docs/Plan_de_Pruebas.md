@@ -35,3 +35,6 @@
 | **CP-VAL-01** | Intento de guardar formulario con campos vacíos. | Crear OT con el campo "Descripción" en blanco. | La interfaz JavaFX muestra una alerta indicando: "Todos los campos obligatorios deben ser completados". | | *Pendiente* |
 | **CP-VAL-02** | Registro de nodo con coordenadas fuera de rango peruano. | Latitud: `+95.0000`<br>Longitud: `-190.0000` | El sistema valida que los rangos numéricos sean reales y geográficamente coherentes, bloqueando el guardado. | | *Pendiente* |
 | **CP-VAL-03** | Intento de retiro de repuestos generando stock negativo. | Cantidad solicitada: `50`<br>Stock actual en almacén: `12` | El sistema deniega la operación con el mensaje: "Stock insuficiente para realizar el despacho". | | *Pendiente* |
+
+### Evidencia de Ejecución de Pruebas (JUnit 5 + Mockito)
+![Evidencia Pruebas Unitarias](Evidencia_Pruebas_Unitarias_Seccion_8.5.png)
