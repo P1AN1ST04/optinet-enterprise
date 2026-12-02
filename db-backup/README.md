@@ -7,6 +7,8 @@
 | `scripts/02_sp_triggers.sql` | Procedimientos almacenados, vistas y triggers de auditoría |
 | `scripts/03_seed.sql` | Datos de prueba: 540 estaciones base, usuarios, OT, tickets y repuestos |
 
+> **Pendiente (OPT-27):** el `OptiNetDB.bak` final todavía no está en la carpeta. Debe generarse desde **SQL Server 2022** después de ejecutar los 3 scripts, con los pasos de la sección "Generar el backup".
+
 ## Opción 1: restaurar el backup
 
 ```sql
@@ -22,6 +24,24 @@ Abrir cada archivo en SSMS y ejecutarlo completo (F5), **en este orden**:
 1. `01_ddl.sql` (borra y vuelve a crear `OptiNetDB`)
 2. `02_sp_triggers.sql`
 3. `03_seed.sql`
+
+## Generar el backup (.bak)
+
+Con la base creada desde los scripts, en SSMS sobre una instancia **SQL Server 2022** (un backup hecho en una versión más nueva, como SQL Server 2025, no se puede restaurar en 2022):
+
+```sql
+BACKUP DATABASE OptiNetDB
+TO DISK = 'C:\Backups\OptiNetDB.bak'
+WITH FORMAT, INIT, NAME = 'OptiNetDB - Backup completo';
+```
+
+Para comprobar que el archivo corresponde a `OptiNetDB`:
+
+```sql
+RESTORE HEADERONLY FROM DISK = 'C:\Backups\OptiNetDB.bak';
+```
+
+La columna `DatabaseName` debe decir `OptiNetDB`. Luego copiar el archivo a `db-backup/OptiNetDB.bak`.
 
 ## Usuarios de prueba
 
