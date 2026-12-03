@@ -42,7 +42,7 @@ Las pruebas se organizan en dos niveles:
 | ID | Caso | Datos de entrada | Resultado esperado | Resultado obtenido | Estado |
 | --- | --- | --- | --- | --- | --- |
 | CP-FUN-01 | Login con campos vacíos | Usuario y contraseña vacíos | Mensaje "Ingrese usuario y contraseña." y no consulta la BD | Se muestra el mensaje esperado (Evidencia 2). `AuthServiceTest.camposVacios` confirma que no se consulta la BD | ✅ |
-| CP-FUN-02 | Login correcto | `admin` / `OptiNet2026*` | Ingresa a la pantalla principal con los 5 módulos del menú | Lógica verificada por `AuthServiceTest.loginCorrecto` | ⏳ |
+| CP-FUN-02 | Login correcto | `admin` / `OptiNet2026*` | Ingresa a la pantalla principal con los 5 módulos del menú | Ingresó correctamente con admin. Se visualiza el menú principal con los 5 módulos | ✅ |
 | CP-FUN-03 | Login con contraseña incorrecta | `noc01` / `Clave123` | Mensaje "Usuario o contraseña incorrectos." y registro en `LogAcceso` | Lógica verificada por `AuthServiceTest.claveIncorrecta` | ⏳ |
 | CP-FUN-04 | Usuario inexistente | `fantasma` / `OptiNet2026*` | Mismo mensaje genérico que CP-FUN-03 | Lógica verificada por `AuthServiceTest.usuarioInexistente` | ⏳ |
 | CP-FUN-05 | Bloqueo al 3er intento fallido | `tecnico01` con contraseña errónea 3 veces | Al tercer intento: "Cuenta bloqueada por 3 intentos fallidos. Contacte al administrador." | Lógica verificada por `AuthServiceTest.tercerIntentoBloquea` | ⏳ |
