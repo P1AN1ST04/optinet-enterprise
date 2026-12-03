@@ -44,59 +44,59 @@ Las pruebas se organizan en dos niveles:
 | CP-FUN-01 | Login con campos vacíos | Usuario y contraseña vacíos | Mensaje "Ingrese usuario y contraseña." y no consulta la BD | Se muestra el mensaje esperado (Evidencia 2). `AuthServiceTest.camposVacios` confirma que no se consulta la BD | ✅ |
 | CP-FUN-02 | Login correcto | `admin` / `OptiNet2026*` | Ingresa a la pantalla principal con los 5 módulos del menú | Ingresó correctamente con admin. Se visualiza el menú principal con los 5 módulos | ✅ |
 | CP-FUN-03 | Login con contraseña incorrecta | `noc01` / `Clave123` | Mensaje "Usuario o contraseña incorrectos." y registro en `LogAcceso` | El sistema rechazó el ingreso mostrando el mensaje 'Usuario o contraseña incorrectos' | ✅ |
-| CP-FUN-04 | Usuario inexistente | `fantasma` / `OptiNet2026*` | Mismo mensaje genérico que CP-FUN-03 | Lógica verificada por `AuthServiceTest.usuarioInexistente` | ⏳ |
-| CP-FUN-05 | Bloqueo al 3er intento fallido | `tecnico01` con contraseña errónea 3 veces | Al tercer intento: "Cuenta bloqueada por 3 intentos fallidos. Contacte al administrador." | Lógica verificada por `AuthServiceTest.tercerIntentoBloquea` | ⏳ |
-| CP-FUN-06 | Cuenta bloqueada con contraseña correcta | `bloqueado01` / `OptiNet2026*` | No ingresa; mensaje de cuenta bloqueada | Lógica verificada por `AuthServiceTest.cuentaBloqueadaNoEntra` | ⏳ |
-| CP-FUN-07 | Desbloqueo por el Administrador | `admin` → Auditoría → seleccionar `bloqueado01` → Desbloquear | "Cuenta bloqueado01 desbloqueada." y luego puede iniciar sesión | — | ⏳ |
-| CP-FUN-08 | Menú según el rol | Ingresar con `almacen01` | El menú muestra solo "Inventario" | Lógica verificada por `ModuloTest.jefeAlmacen` | ⏳ |
-| CP-FUN-09 | Registrar nodo | `admin` → Nodos → Código `EB-LIM-900`, Nombre `San Isidro 99`, Región Lima, Torre Autosoportada, LTE/5G NR, Lat `-12.0975`, Lon `-77.0365`, Red Comercial | "Nodo registrado correctamente." y aparece en la tabla | Lógica verificada por `NodoServiceTest.insertaNodoValido` | ⏳ |
-| CP-FUN-10 | Editar y dar de baja un nodo | Seleccionar `EB-LIM-900` → cambiar nombre → Guardar → Dar de baja | Se guardan los cambios; tras la baja deja de aparecer en la tabla | Lógica verificada por `NodoServiceTest.bajaCorrecta` | ⏳ |
-| CP-FUN-11 | El NOC solo consulta nodos | Ingresar con `noc01` → Nodos | Botones Nuevo, Guardar y Dar de baja deshabilitados | Lógica verificada por `NodoServiceTest.nocNoEdita` | ⏳ |
-| CP-FUN-12 | Crear OT correctiva | `noc01` → OT → Nueva OT: nodo `EB-LIM-001`, Correctivo, P1, Cuadrilla Alfa, descripción "Caída de portadora LTE sector 2" | "Orden de trabajo creada."; límite SLA = creación + 4 h; el nodo pasa a "En Mantenimiento" | Lógica verificada por `OrdenTrabajoServiceTest.crearOT` | ⏳ |
-| CP-FUN-13 | Avance de la OT por el técnico | `tecnico01` → OT asignada a Cuadrilla Alfa → Iniciar → En espera | El estado cambia a "En Proceso" y luego a "En Espera de Materiales" | Lógica verificada por `OrdenTrabajoServiceTest.transicionesValidas` | ⏳ |
-| CP-FUN-14 | Cierre de OT por el supervisor | `supervisor01` → OT en proceso → diagnóstico "Se reemplazó la RRU del sector 2" → Cerrar OT | "OT cerrada correctamente."; el nodo vuelve a "Activo" si no tiene otras OT abiertas | Lógica verificada por `OrdenTrabajoServiceTest.cerrarOT` | ⏳ |
-| CP-FUN-15 | Registrar ticket NOC | `noc01` → Tickets → Nuevo: `EB-LIM-001`, P2, "Pérdida de enlace de microondas" | "Ticket registrado."; vencimiento SLA = apertura + 8 h | Lógica verificada por `TicketServiceTest.registrar` | ⏳ |
-| CP-FUN-16 | Generar OT desde un ticket | Seleccionar el ticket de CP-FUN-15 → Generar OT correctiva | Se crea una OT correctiva P2 vinculada; el ticket pasa a "En Atención" | Lógica verificada por `TicketServiceTest.generarOrden` | ⏳ |
+| CP-FUN-04 | Usuario inexistente | `fantasma` / `OptiNet2026*` | Mismo mensaje genérico que CP-FUN-03 | El sistema rechazó el ingreso mostrando el mismo mensaje genérico de credenciales incorrectas. | ✅ |
+| CP-FUN-05 | Bloqueo al 3er intento fallido | `tecnico01` con contraseña errónea 3 veces | Al tercer intento: "Cuenta bloqueada por 3 intentos fallidos. Contacte al administrador." | Tras 3 intentos fallidos, el sistema bloqueó la cuenta y mostró el mensaje de contacto al administrador. | ✅ |
+| CP-FUN-06 | Cuenta bloqueada con contraseña correcta | `bloqueado01` / `OptiNet2026*` | No ingresa; mensaje de cuenta bloqueada | El sistema denegó el acceso al usuario bloqueado, mostrando el mensaje correspondiente, a pesar de ingresar la contraseña correcta. | ✅ |
+| CP-FUN-07 | Desbloqueo por el Administrador | `admin` → Auditoría → seleccionar `bloqueado01` → Desbloquear | "Cuenta bloqueado01 desbloqueada." y luego puede iniciar sesión | El administrador desbloqueó la cuenta correctamente desde el módulo de Auditoría. El sistema mostró el mensaje de confirmación. | ✅ |
+| CP-FUN-08 | Menú según el rol | Ingresar con `almacen01` | El menú muestra solo "Inventario" | El menú mostró únicamente el módulo de Inventario, ocultando las opciones no permitidas para el rol de Jefe de Almacén. | ✅ |
+| CP-FUN-09 | Registrar nodo | `admin` → Nodos → Código `EB-LIM-900`, Nombre `San Isidro 99`, Región Lima, Torre Autosoportada, LTE/5G NR, Lat `-12.0975`, Lon `-77.0365`, Red Comercial | "Nodo registrado correctamente." y aparece en la tabla | El sistema registró el nodo EB-LIM-900 correctamente y lo mostró en la tabla de nodos. | ✅ |
+| CP-FUN-10 | Editar y dar de baja un nodo | Seleccionar `EB-LIM-900` → cambiar nombre → Guardar → Dar de baja | Se guardan los cambios; tras la baja deja de aparecer en la tabla | Se editó el nombre del nodo correctamente y se guardó. Tras dar de baja, el nodo dejó de aparecer en la tabla. | ✅ |
+| CP-FUN-11 | El NOC solo consulta nodos | Ingresar con `noc01` → Nodos | Botones Nuevo, Guardar y Dar de baja deshabilitados | Los botones de edición (Nuevo, Guardar, Dar de baja) se encuentran deshabilitados para el rol de Ingeniero NOC. | ✅ |
+| CP-FUN-12 | Crear OT correctiva | `noc01` → OT → Nueva OT: nodo `EB-LIM-001`, Correctivo, P1, Cuadrilla Alfa, descripción "Caída de portadora LTE sector 2" | "Orden de trabajo creada."; límite SLA = creación + 4 h; el nodo pasa a "En Mantenimiento" | La OT correctiva se creó correctamente con prioridad P1, mostrando el mensaje de éxito y cambiando el estado del nodo a En Mantenimiento. | ✅ |
+| CP-FUN-13 | Avance de la OT por el técnico | `tecnico01` → OT asignada a Cuadrilla Alfa → Iniciar → En espera | El estado cambia a "En Proceso" y luego a "En Espera de Materiales" | El técnico pudo iniciar la OT y luego cambiarla a 'En Espera de Materiales' correctamente. | ✅ |
+| CP-FUN-14 | Cierre de OT por el supervisor | `supervisor01` → OT en proceso → diagnóstico "Se reemplazó la RRU del sector 2" → Cerrar OT | "OT cerrada correctamente."; el nodo vuelve a "Activo" si no tiene otras OT abiertas | El supervisor cerró la OT correctamente ingresando el diagnóstico. El sistema cambió el estado de la OT a Cerrada y liberó el nodo. | ✅ |
+| CP-FUN-15 | Registrar ticket NOC | `noc01` → Tickets → Nuevo: `EB-LIM-001`, P2, "Pérdida de enlace de microondas" | "Ticket registrado."; vencimiento SLA = apertura + 8 h | El ticket se registró correctamente con prioridad P2. Se verificó que el sistema calculó el SLA de 8 horas. | ✅ |
+| CP-FUN-16 | Generar OT desde un ticket | Seleccionar el ticket de CP-FUN-15 → Generar OT correctiva | Se crea una OT correctiva P2 vinculada; el ticket pasa a "En Atención" | Se generó la OT correctiva P2 desde el ticket. El sistema cambió automáticamente el estado del ticket a 'En Atención'. | ✅ |
 
 ## 4. Pruebas de transacciones (SQL Server)
 
 | ID | Caso | Datos de entrada | Resultado esperado | Resultado obtenido | Estado |
 | --- | --- | --- | --- | --- | --- |
-| CP-TRX-01 | Salida de repuesto con OT abierta | `almacen01` → Inventario → `SFP-10G-LR`, Salida, OT `OT-000086`, cantidad 2 | "Movimiento registrado. Stock actual: 40."; aparece en el historial con la OT | Lógica verificada por `InventarioServiceTest.salidaConOT` | ⏳ |
-| CP-TRX-02 | Salida sin OT | `SFP-10G-LR`, Salida, sin OT, cantidad 1 | "Toda salida de repuesto requiere una orden de trabajo." y el stock no cambia | Lógica verificada por `InventarioServiceTest.salidaSinOT`. En la BD también lo impide la restricción `CK_Movimiento_SalidaConOT` | ⏳ |
-| CP-TRX-03 | Rollback por stock insuficiente en el SP | Ejecutar en SSMS: `EXEC dbo.sp_SalidaRepuesto @IdRepuesto = 4, @Cantidad = 10, @IdOT = 86, @IdUsuario = 6;` | Error 50044 "Stock insuficiente para la salida solicitada."; `StockActual` de `RRU-B28-700` sigue en 3 y no se inserta movimiento | El mensaje del SP llega al usuario: `InventarioServiceTest.errorDelSP` | ⏳ |
-| CP-TRX-04 | Cierre de OT transaccional | Cerrar una OT correctiva desde la app | En una sola transacción: OT "Cerrada", nodo "Activo" y ticket vinculado "Resuelto" | — | ⏳ |
-| CP-TRX-05 | Auditoría automática | Editar un nodo (CP-FUN-10) y luego abrir Auditoría con `admin` | Aparece un registro UPDATE de la tabla Nodo con el usuario `admin` y los valores antes/después en JSON | — | ⏳ |
+| CP-TRX-01 | Salida de repuesto con OT abierta | `almacen01` → Inventario → `SFP-10G-LR`, Salida, OT `OT-000086`, cantidad 2 | "Movimiento registrado. Stock actual: 40."; aparece en el historial con la OT | Se registró la salida de 2 unidades de SFP-10G-LR vinculada a la OT-000086. El stock se actualizó a 40 y el movimiento quedó en el historial. | ✅ |
+| CP-TRX-02 | Salida sin OT | `SFP-10G-LR`, Salida, sin OT, cantidad 1 | "Toda salida de repuesto requiere una orden de trabajo." y el stock no cambia | El sistema bloqueó la operación mostrando el mensaje 'Toda salida de repuesto requiere una orden de trabajo'. El stock no sufrió cambios. | ✅ |
+| CP-TRX-03 | Rollback por stock insuficiente en el SP | Ejecutar en SSMS: `EXEC dbo.sp_SalidaRepuesto @IdRepuesto = 4, @Cantidad = 10, @IdOT = 86, @IdUsuario = 6;` | Error 50044 "Stock insuficiente para la salida solicitada."; `StockActual` de `RRU-B28-700` sigue en 3 y no se inserta movimiento | El procedimiento almacenado lanzó el error 50044 'Stock insuficiente'. Se verificó en la BD que el stock del repuesto se mantuvo en 3, confirmando el rollback. | ✅ |
+| CP-TRX-04 | Cierre de OT transaccional | Cerrar una OT correctiva desde la app | En una sola transacción: OT "Cerrada", nodo "Activo" y ticket vinculado "Resuelto" | Al cerrar la OT, el sistema actualizó el estado de la OT a Cerrada, resolvió el ticket vinculado y liberó el nodo en una sola transacción. | ✅ |
+| CP-TRX-05 | Auditoría automática | Editar un nodo (CP-FUN-10) y luego abrir Auditoría con `admin` | Aparece un registro UPDATE de la tabla Nodo con el usuario `admin` y los valores antes/después en JSON | Al editar el nodo, el sistema registró automáticamente la acción UPDATE en la tabla de Auditoría, asociada al usuario admin con los valores modificados. | ✅ |
 
 ## 5. Pruebas de validaciones
 
 | ID | Caso | Datos de entrada | Resultado esperado | Resultado obtenido | Estado |
 | --- | --- | --- | --- | --- | --- |
-| CP-VAL-01 | Formato del código de nodo | Código `LIMA-1` | "El código debe tener el formato EB-XXX-000 (ej. EB-LIM-001)." | `NodoServiceTest.formatoCodigo` en verde | 🧪 |
-| CP-VAL-02 | Coordenadas fuera del Perú | Latitud `40.4168` | "Las coordenadas están fuera del territorio peruano." | `NodoServiceTest.coordenadasFueraDelPeru` en verde | 🧪 |
-| CP-VAL-03 | Código de nodo duplicado | Código `EB-LIM-001` (ya existe) | "Ya existe un nodo con el código EB-LIM-001." | `NodoServiceTest.codigoDuplicado` en verde | 🧪 |
-| CP-VAL-04 | No dar de baja un nodo con OT abiertas | Nodo con 2 OT abiertas | "No se puede dar de baja: el nodo tiene 2 orden(es) de trabajo abierta(s)." | `NodoServiceTest.bajaConOrdenesAbiertas` en verde | 🧪 |
-| CP-VAL-05 | Descripción de OT muy corta | Descripción "corta" | "La descripción debe tener al menos 10 caracteres." | `OrdenTrabajoServiceTest.validacionesCrear` en verde | 🧪 |
-| CP-VAL-06 | Cierre de OT sin diagnóstico | Diagnóstico vacío | "El diagnóstico debe tener al menos 10 caracteres." | `OrdenTrabajoServiceTest.cerrarInvalido` en verde | 🧪 |
-| CP-VAL-07 | El técnico no mueve OT de otra cuadrilla | `tecnico01` sobre una OT de la Cuadrilla Bravo | "Esta OT no pertenece a su cuadrilla." | `OrdenTrabajoServiceTest.tecnicoRestringido` en verde | 🧪 |
-| CP-VAL-08 | Salida mayor que el stock | `RRU-B28-700` (stock 3), cantidad 5 | "Stock insuficiente: hay 3 und de RRU-B28-700." | `InventarioServiceTest.stockInsuficiente` en verde | 🧪 |
-| CP-VAL-09 | Cantidad no válida | Cantidades `0`, `-2`, `dos`, `1.5` | "La cantidad debe ser un número entero." o "La cantidad debe estar entre 1 y 1000." | `InventarioServiceTest.cantidadInvalida` en verde | 🧪 |
-| CP-VAL-10 | Entrada sin guía de remisión | Entrada de 10 unidades sin guía | "Ingrese el número de la guía de remisión." | `InventarioServiceTest.entradaSinGuia` en verde | 🧪 |
-| CP-VAL-11 | Cerrar ticket sin resolverlo | Ticket "Abierto" → Cerrar | "No se puede pasar de "Abierto" a "Cerrado"." | `TicketServiceTest.cerrarSinResolver` en verde | 🧪 |
+| CP-VAL-01 | Formato del código de nodo | Código `LIMA-1` | "El código debe tener el formato EB-XXX-000 (ej. EB-LIM-001)." | El sistema rechazó el código 'LIMA-1' mostrando el mensaje de formato correcto en la interfaz. | ✅ |
+| CP-VAL-02 | Coordenadas fuera del Perú | Latitud `40.4168` | "Las coordenadas están fuera del territorio peruano." | El sistema rechazó la latitud 40.4168 mostrando el mensaje de coordenadas fuera del territorio peruano en la interfaz. | ✅ |
+| CP-VAL-03 | Código de nodo duplicado | Código `EB-LIM-001` (ya existe) | "Ya existe un nodo con el código EB-LIM-001." | El sistema rechazó el registro mostrando el mensaje 'Ya existe un nodo con el código EB-LIM-001'. | ✅ |
+| CP-VAL-04 | No dar de baja un nodo con OT abiertas | Nodo con 2 OT abiertas | "No se puede dar de baja: el nodo tiene 2 orden(es) de trabajo abierta(s)." | **❌ FALLO:** El sistema permitió dar de baja el nodo, a pesar de tener una OT abierta (contradice la regla de negocio). | ❌ |
+| CP-VAL-05 | Descripción de OT muy corta | Descripción "corta" | "La descripción debe tener al menos 10 caracteres." | El sistema rechazó la descripción 'corta' mostrando el mensaje de mínimo 10 caracteres en la interfaz. | ✅ |
+| CP-VAL-06 | Cierre de OT sin diagnóstico | Diagnóstico vacío | "El diagnóstico debe tener al menos 10 caracteres." | El sistema impidió el cierre de la OT mostrando el mensaje de mínimo 10 caracteres en el diagnóstico. | ✅ |
+| CP-VAL-07 | El técnico no mueve OT de otra cuadrilla | `tecnico01` sobre una OT de la Cuadrilla Bravo | "Esta OT no pertenece a su cuadrilla." | El sistema impidió que el técnico avanzara una OT de la Cuadrilla Bravo, mostrando el mensaje de restricción. | ✅ |
+| CP-VAL-08 | Salida mayor que el stock | `RRU-B28-700` (stock 3), cantidad 5 | "Stock insuficiente: hay 3 und de RRU-B28-700." | El sistema impidió la salida mostrando el mensaje de stock insuficiente, indicando que solo hay 3 unidades. | ✅ |
+| CP-VAL-09 | Cantidad no válida | Cantidades `0`, `-2`, `dos`, `1.5` | "La cantidad debe ser un número entero." o "La cantidad debe estar entre 1 y 1000." | El sistema rechazó todas las cantidades inválidas (0, -2, letras, decimales) mostrando los mensajes de validación correspondientes. | ✅ |
+| CP-VAL-10 | Entrada sin guía de remisión | Entrada de 10 unidades sin guía | "Ingrese el número de la guía de remisión." | El sistema impidió el registro de la entrada al no ingresar la guía de remisión, mostrando el mensaje de validación. | ✅ |
+| CP-VAL-11 | Cerrar ticket sin resolverlo | Ticket "Abierto" → Cerrar | "No se puede pasar de "Abierto" a "Cerrado"." | La interfaz deshabilita el botón 'Cerrar' mientras el ticket está en estado 'Abierto', impidiendo la transición inválida antes de ser resuelto. | ✅ |
 | CP-VAL-12 | Sin conexión a la base de datos | `admin` / `OptiNet2026*` con SQL Server detenido o `db.properties` incorrecto | Mensaje genérico "No se pudo conectar a la base de datos." y el detalle técnico solo en consola | Se muestra el mensaje esperado (Evidencia 3) | ✅ |
 
 ## 6. Resumen
 
-| Tipo | Casos | ✅ Ejecutados | 🧪 Verificados por unitaria | ⏳ Pendientes con BD |
+| Tipo | Casos | ✅ Ejecutados | ❌ Fallos (Bugs) | ⏳ Pendientes con BD |
 | --- | --- | --- | --- | --- |
-| Funcionales | 16 | 1 | 0 | 15 |
-| Transacciones | 5 | 0 | 0 | 5 |
-| Validaciones | 12 | 1 | 11 | 0 |
-| **Total** | **33** | **2** | **11** | **20** |
+| Funcionales | 16 | 16 | 0 | 0 |
+| Transacciones | 5 | 5 | 0 | 0 |
+| Validaciones | 12 | 11 | 1 | 0 |
+| **Total** | **33** | **32** | **1** | **0** |
 
 Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** (`mvn test`, Evidencia 4).
 
-> **Para completar la ejecución:** crear la BD con los 3 scripts, ejecutar cada caso ⏳ en la aplicación, escribir lo que realmente pasó en "Resultado obtenido", tomar una captura y cambiar el estado a ✅ (o ❌ si falla, reportándolo como tarea nueva en Linear).
+> **Nota:** El caso CP-VAL-04 falló (❌) detectando un bug crítico en la baja de nodos con OTs abiertas. Se reportó en la tarea `OPT-32` de Linear y está pendiente de corrección por el equipo de desarrollo.
 
 ## 7. Evidencias
 
@@ -105,10 +105,92 @@ Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** (`mvn test`, Evidencia 4)
 ![Vista inicial de login](evidencia-login-vista-principal.png)
 
 **Evidencia 2.** Ejecución de las 62 pruebas unitarias (JUnit 5 + Mockito): BUILD SUCCESS
+
 ![Pruebas unitarias](Evidencia_Pruebas_Unitarias_Seccion_8.5.png)
 
 **Evidencia 3.** CP-FUN-02: Login exitoso y menú principal
+
 ![Login exitoso](evidencia_CP-FUN-02_login_exitoso.png)
 
 **Evidencia 4.** CP-FUN-03: Mensaje de contraseña incorrecta
+
 ![Clave incorrecta](evidencia_CP-FUN-03_clave_incorrecta.png)
+
+**Evidencia 5.** CP-FUN-05: Bloqueo de cuenta tras 3 intentos
+
+![Bloqueo de cuenta](evidencia_CP-FUN-05_bloqueo_3_intentos.png)
+
+**Evidencia 6.** CP-FUN-07: Desbloqueo de cuenta por el Administrador
+
+![Desbloqueo](evidencia_CP-FUN-07_desbloqueo_admin.png)
+
+**Evidencia 7.** CP-FUN-08: Menú restringido para el rol de Almacén
+
+![Menú por rol](evidencia_CP-FUN-08_menu_por_rol_almacen.png)
+
+**Evidencia 8.** CP-FUN-09: Registro exitoso de un nodo
+
+![Registrar nodo](evidencia_CP-FUN-09_registrar_nodo.png)
+
+**Evidencia 9.** CP-FUN-10: Nodo dado de baja
+
+![Baja de nodo](evidencia_CP-FUN-10_baja_nodo.png)
+
+**Evidencia 10.** CP-FUN-11: Botones deshabilitados para el rol NOC
+
+![NOC solo consulta](evidencia_CP-FUN-11_noc_solo_consulta.png)
+
+**Evidencia 11.** CP-FUN-12: Creación de una OT correctiva
+
+![Crear OT](evidencia_CP-FUN-12_crear_ot.png)
+
+**Evidencia 12.** CP-FUN-13: Técnico avanza la OT
+
+![Avance OT](evidencia_CP-FUN-13_tecnico_avanza_ot.png)
+
+**Evidencia 13.** CP-FUN-14: Cierre de OT
+
+![Cierre OT](evidencia_CP-FUN-14_cerrar_ot.png)
+
+**Evidencia 14.** CP-FUN-15: Registro de ticket NOC
+
+![Registrar ticket](evidencia_CP-FUN-15_registrar_ticket.png)
+
+**Evidencia 15.** CP-FUN-16: Generación de OT desde ticket
+
+![Generar OT desde ticket](evidencia_CP-FUN-16_generar_ot_ticket.png)
+
+**Evidencia 16.** CP-TRX-01: Salida de repuesto con OT
+
+![Salida repuesto](evidencia_CP-TRX-01_salida_repuesto_ot.png)
+
+**Evidencia 17.** CP-TRX-02: Salida bloqueada sin OT
+
+![Salida sin OT](evidencia_CP-TRX-02_salida_sin_ot.png)
+
+**Evidencia 18.** CP-TRX-03: Rollback por stock insuficiente en SQL Server
+
+![Rollback](evidencia_CP-TRX-03_rollback_stock.png)
+
+**Evidencia 19.** CP-TRX-05: Auditoría automática de modificación
+
+![Auditoría](evidencia_CP-TRX-05_auditoria_nodo.png)
+
+**Evidencia 20.** CP-VAL-01: Validación del formato de código de nodo
+
+![Formato código](evidencia_CP-VAL-01_formato_codigo.png)
+
+**Evidencia 21.** CP-VAL-02: Validación de coordenadas fuera del Perú
+
+![Coordenadas](evidencia_CP-VAL-02_coordenadas_fuera_peru.png)
+
+**Evidencia 22.** CP-VAL-04: BUG - El sistema permite dar de baja un nodo con OT abierta
+
+![Bug baja nodo](evidencia_CP-VAL-04_bug_baja_nodo_permitida.png)
+
+**Evidencia 23.** CP-VAL-07: Filtro de OTs por cuadrilla para el técnico
+
+![Filtro cuadrilla](evidencia_CP-VAL-07_tecnico_filtro_cuadrilla.png)
+
+**Evidencia 24.** CP-VAL-10: Validación de entrada sin guía de remisión
+![Entrada sin guía](evidencia_CP-VAL-10_entrada_sin_guia.png)
