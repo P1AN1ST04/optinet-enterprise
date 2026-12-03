@@ -113,7 +113,8 @@ Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** (`mvn test`, Evidencia 4)
 ![Sin conexión a la BD](evidencia-login-control-excepcion-bd.png)
 
 **Evidencia 4.** Ejecución de las 62 pruebas unitarias (JUnit 5 + Mockito): BUILD SUCCESS
+![Pruebas unitarias](Evidencia_Pruebas_Unitarias_Seccion_8.5.png)
+
 **Evidencia 5.** CP-FUN-02: Login exitoso y menú principal
 ![Login exitoso](evidencia_CP-FUN-02_login_exitoso.png)
 
-![Pruebas unitarias](Evidencia_Pruebas_Unitarias_Seccion_8.5.png)
