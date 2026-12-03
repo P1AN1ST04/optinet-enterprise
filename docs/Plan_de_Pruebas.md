@@ -43,7 +43,7 @@ Las pruebas se organizan en dos niveles:
 | --- | --- | --- | --- | --- | --- |
 | CP-FUN-01 | Login con campos vacíos | Usuario y contraseña vacíos | Mensaje "Ingrese usuario y contraseña." y no consulta la BD | Se muestra el mensaje esperado (Evidencia 2). `AuthServiceTest.camposVacios` confirma que no se consulta la BD | ✅ |
 | CP-FUN-02 | Login correcto | `admin` / `OptiNet2026*` | Ingresa a la pantalla principal con los 5 módulos del menú | Ingresó correctamente con admin. Se visualiza el menú principal con los 5 módulos | ✅ |
-| CP-FUN-03 | Login con contraseña incorrecta | `noc01` / `Clave123` | Mensaje "Usuario o contraseña incorrectos." y registro en `LogAcceso` | Lógica verificada por `AuthServiceTest.claveIncorrecta` | ⏳ |
+| CP-FUN-03 | Login con contraseña incorrecta | `noc01` / `Clave123` | Mensaje "Usuario o contraseña incorrectos." y registro en `LogAcceso` | El sistema rechazó el ingreso mostrando el mensaje 'Usuario o contraseña incorrectos' | ✅ |
 | CP-FUN-04 | Usuario inexistente | `fantasma` / `OptiNet2026*` | Mismo mensaje genérico que CP-FUN-03 | Lógica verificada por `AuthServiceTest.usuarioInexistente` | ⏳ |
 | CP-FUN-05 | Bloqueo al 3er intento fallido | `tecnico01` con contraseña errónea 3 veces | Al tercer intento: "Cuenta bloqueada por 3 intentos fallidos. Contacte al administrador." | Lógica verificada por `AuthServiceTest.tercerIntentoBloquea` | ⏳ |
 | CP-FUN-06 | Cuenta bloqueada con contraseña correcta | `bloqueado01` / `OptiNet2026*` | No ingresa; mensaje de cuenta bloqueada | Lógica verificada por `AuthServiceTest.cuentaBloqueadaNoEntra` | ⏳ |
@@ -104,17 +104,11 @@ Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** (`mvn test`, Evidencia 4)
 
 ![Vista inicial de login](evidencia-login-vista-principal.png)
 
-**Evidencia 2.** CP-FUN-01: validación de campos vacíos
-
-![Campos vacíos](evidencia-login-campos-vacios.png)
-
-**Evidencia 3.** CP-VAL-12: mensaje genérico ante falta de conexión a la base de datos
-
-![Sin conexión a la BD](evidencia-login-control-excepcion-bd.png)
-
-**Evidencia 4.** Ejecución de las 62 pruebas unitarias (JUnit 5 + Mockito): BUILD SUCCESS
+**Evidencia 2.** Ejecución de las 62 pruebas unitarias (JUnit 5 + Mockito): BUILD SUCCESS
 ![Pruebas unitarias](Evidencia_Pruebas_Unitarias_Seccion_8.5.png)
 
-**Evidencia 5.** CP-FUN-02: Login exitoso y menú principal
+**Evidencia 3.** CP-FUN-02: Login exitoso y menú principal
 ![Login exitoso](evidencia_CP-FUN-02_login_exitoso.png)
 
+**Evidencia 4.** CP-FUN-03: Mensaje de contraseña incorrecta
+![Clave incorrecta](evidencia_CP-FUN-03_clave_incorrecta.png)
