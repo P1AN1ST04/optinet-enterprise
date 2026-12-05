@@ -1,0 +1,36 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=16, labelloc=t, label="Diagrama de paquetes — Arquitectura MVC + Servicio + DAO de OptiNet Enterprise\n ", nodesep=0.5, ranksep=0.65, bgcolor=white, dpi=150];
+  node [shape=tab, style=filled, fillcolor="#F4F7FB", color="#2F3B52", fontname="DejaVu Sans", fontsize=11, margin="0.2,0.1"];
+  edge [style=dashed, color="#2F3B52", arrowhead=vee, fontname="DejaVu Sans", fontsize=10];
+
+  root   [label=<<B>edu.uni.optinet</B><BR/><FONT POINT-SIZE="10">MainApp · Launcher</FONT>>];
+  vista  [fillcolor="#E8F3E8", label=<<I>«Vista»</I><BR/><B>resources/edu/uni/optinet/vista</B><BR/><FONT POINT-SIZE="10">Login.fxml · Principal.fxml · Nodos.fxml<BR/>OrdenesTrabajo.fxml · Inventario.fxml<BR/>Tickets.fxml · Auditoria.fxml · css/estilos.css</FONT>>];
+  ctrl   [fillcolor="#E6EEF9", label=<<I>«Controlador»</I><BR/><B>edu.uni.optinet.controlador</B><BR/><FONT POINT-SIZE="10">LoginController · PrincipalController · NodosController<BR/>OrdenesTrabajoController · InventarioController<BR/>TicketsController · AuditoriaController · Navegacion</FONT>>];
+  srv    [fillcolor="#FFF4E0", label=<<I>«Lógica de negocio»</I><BR/><B>edu.uni.optinet.servicio</B><BR/><FONT POINT-SIZE="10">AuthService · NodoService · OrdenTrabajoService<BR/>InventarioService · TicketService · AuditoriaService<BR/>Sesion · ResultadoLogin · NegocioException</FONT>>];
+  dat    [fillcolor="#F3E8F7", label=<<I>«Acceso a datos»</I><BR/><B>edu.uni.optinet.datos</B><BR/><FONT POINT-SIZE="10">UsuarioDAO · NodoDAO · OrdenTrabajoDAO<BR/>RepuestoDAO · TicketDAO · AuditoriaDAO<BR/>ConexionBD</FONT>>];
+  impl   [fillcolor="#F3E8F7", label=<<B>edu.uni.optinet.datos.impl</B><BR/><FONT POINT-SIZE="10">UsuarioDAOImpl · NodoDAOImpl · OrdenTrabajoDAOImpl<BR/>RepuestoDAOImpl · TicketDAOImpl · AuditoriaDAOImpl</FONT>>];
+  mod    [fillcolor="#FDECEC", label=<<I>«Modelo / Dominio»</I><BR/><B>edu.uni.optinet.modelo</B><BR/><FONT POINT-SIZE="10">Usuario · Rol · Modulo · Nodo · Region · Cuadrilla<BR/>OrdenTrabajo · Ticket · Repuesto · MovimientoInventario<BR/>RegistroAuditoria · EstadoSLA · EstadoCuenta</FONT>>];
+
+  subgraph cluster_ext { label="Dependencias externas (Maven)"; fontsize=11; style="rounded,dashed"; color="#8090A8";
+    jfx [label="javafx-controls / fxml\n21.0.5", fillcolor=white];
+    bcr [label="jbcrypt 0.4", fillcolor=white];
+    hik [label="HikariCP 5.1.0", fillcolor=white];
+    drv [label="mssql-jdbc 12.8.1", fillcolor=white];
+  }
+
+  root -> vista [label=" «carga»"];
+  vista -> ctrl [label=" fx:controller"];
+  ctrl -> srv [label=" «usa»"];
+  ctrl -> impl [label=" «crea e inyecta»", constraint=false];
+  srv -> dat [label=" «usa interfaces»"];
+  impl -> dat [label=" «implementa»", arrowhead=empty];
+  srv -> mod [label=" «usa»"];
+  dat -> mod [label=" «usa»"];
+  impl -> mod [style=invis];
+  ctrl -> jfx [constraint=false, label=" «usa»"];
+  srv -> bcr;
+  dat -> hik;
+  hik -> drv;
+  mod -> jfx [style=invis];
+  {rank=same; dat; impl}
+}

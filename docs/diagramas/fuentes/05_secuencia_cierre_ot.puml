@@ -1,0 +1,56 @@
+@startuml
+!include _estilo.iuml
+skinparam dpi 200
+skinparam maxMessageSize 220
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+title Diagrama de secuencia — Cerrar Orden de Trabajo (Supervisor)
+autonumber
+actor "Supervisor de\nMantenimiento" as U
+boundary "OrdenesTrabajo.fxml" as V
+control ":OrdenesTrabajoController" as C
+control ":OrdenTrabajoService" as S
+entity ":OrdenTrabajoDAOImpl" as D
+participant "ConexionBD\n(HikariCP)" as P
+database "SQL Server 2022\nOptiNetDB" as DB
+
+U -> V : selecciona la OT, escribe el\ndiagnóstico y pulsa "Cerrar\nOT"
+V -> C : onCerrar()
+C -> U : confirmar("¿Cerrar la orden\nOT-...?")
+U --> C : Aceptar
+C -> S : cerrar(ot, diagnostico,\nusuario)
+S -> S : puedeGestionar(usuario)\n[Supervisor o Administrador]
+S -> S : validarAbierta(ot)
+S -> S : validarTexto(diagnostico)\n[mínimo 10 caracteres]
+alt alguna validación falla
+  S --> C : throw NegocioException
+  C -> V : mensaje de error en\nlblMensajeGestion
+else validaciones correctas
+  S -> D : cerrar(idOT, idSupervisor,\ndiagnostico)
+  D -> P : obtener()
+  P --> D : Connection
+  D -> DB : {call sp_CerrarOrdenTrabajo(?,\n?, ?)}
+  activate DB
+  DB -> DB : valida diagnóstico y rol del\nsupervisor
+  alt diagnóstico vacío, rol no autorizado, OT inexistente o ya cerrada
+    DB --> D : THROW 50030..50033 →\nSQLException
+    D --> S : SQLException
+    S --> C : throw\nNegocioException.desde(e)
+    C -> V : muestra el mensaje del\nprocedimiento
+  else datos válidos
+    DB -> DB : BEGIN TRANSACTION\nSELECT ... WITH (UPDLOCK,\nROWLOCK)
+    DB -> DB : UPDATE OrdenTrabajo SET\nEstado='Cerrada',\nDiagnostico,\nIdSupervisorCierre,\nFechaCierre
+    DB -> DB : si el nodo no tiene otras OT\nabiertas:\nUPDATE Nodo SET\nEstado='Activo'
+    DB -> DB : si la OT nace de un ticket:\nUPDATE Ticket SET\nEstado='Resuelto'
+    DB -> DB : trg_OrdenTrabajo_Auditoria /\ntrg_Nodo_Auditoria /\ntrg_Ticket_Auditoria → INSERT\nINTO Auditoria
+    DB -> DB : COMMIT TRANSACTION\n(XACT_ABORT ON: ante error,\nROLLBACK)
+    DB --> D : OK
+    D --> S : void
+    S --> C : void
+    C -> C : cargarTabla() y reselecciona\nla OT
+    C -> V : "OT cerrada correctamente."
+    V --> U : OT en estado Cerrada con SLA\nCumplido / Fuera de SLA
+  end
+  deactivate DB
+end
+@enduml
