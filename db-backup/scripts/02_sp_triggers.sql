@@ -409,5 +409,34 @@ BEGIN
 END
 GO
 
+/* =====================================================================
+   7. REGLAS DE INTEGRIDAD
+   ===================================================================== */
+
+/* OPT-32: un nodo con OT abiertas no puede darse de baja (Activo 1 -> 0),
+   aunque el UPDATE venga de otra herramienta distinta de la aplicación. */
+CREATE OR ALTER TRIGGER dbo.trg_Nodo_ValidarBaja
+ON dbo.Nodo
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(Activo) RETURN;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN deleted d ON d.IdNodo = i.IdNodo
+        WHERE d.Activo = 1 AND i.Activo = 0
+          AND EXISTS (SELECT 1 FROM dbo.OrdenTrabajo ot
+                      WHERE ot.IdNodo = i.IdNodo
+                        AND ot.Estado NOT IN (N'Cerrada', N'Cancelada'))
+    )
+    BEGIN
+        THROW 50031, N'No se puede dar de baja un nodo con órdenes de trabajo abiertas.', 1;
+    END
+END
+GO
+
 PRINT N'Procedimientos, vistas y triggers creados correctamente.';
 GO

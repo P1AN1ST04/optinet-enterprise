@@ -39,7 +39,10 @@ public class NodoDAOImpl implements NodoDAO {
             + "Longitud = ?, Altitud = ?, AlturaTorre = ?, TipoEnergia = ?, Estado = ?, FechaInstalacion = ? "
             + "WHERE IdNodo = ?";
 
-    private static final String SQL_BAJA = "UPDATE dbo.Nodo SET Activo = 0 WHERE IdNodo = ?";
+    /** Baja condicional: solo si el nodo está activo y no tiene OT abiertas (OPT-32). */
+    private static final String SQL_BAJA =
+            "UPDATE dbo.Nodo SET Activo = 0 WHERE IdNodo = ? AND Activo = 1 AND NOT EXISTS ("
+            + "SELECT 1 FROM dbo.OrdenTrabajo WHERE IdNodo = ? AND Estado NOT IN (N'Cerrada', N'Cancelada'))";
 
     private static final String SQL_EXISTE_CODIGO =
             "SELECT COUNT(*) FROM dbo.Nodo WHERE Codigo = ? AND IdNodo <> ?";
@@ -91,11 +94,12 @@ public class NodoDAOImpl implements NodoDAO {
     }
 
     @Override
-    public void darDeBaja(int idNodo) throws SQLException {
+    public boolean darDeBaja(int idNodo) throws SQLException {
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(SQL_BAJA)) {
             ps.setInt(1, idNodo);
-            ps.executeUpdate();
+            ps.setInt(2, idNodo);
+            return ps.executeUpdate() == 1;
         }
     }
 

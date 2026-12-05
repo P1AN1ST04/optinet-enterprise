@@ -21,8 +21,14 @@ public interface NodoDAO {
 
     void actualizar(Nodo nodo) throws SQLException;
 
-    /** Baja lógica: el nodo deja de aparecer pero se conserva su historial. */
-    void darDeBaja(int idNodo) throws SQLException;
+    /**
+     * Baja lógica: el nodo deja de aparecer pero se conserva su historial.
+     * La baja es condicional y atómica: no se aplica si el nodo tiene OT abiertas
+     * (evita que se cree una OT entre la validación del servicio y el UPDATE).
+     *
+     * @return true si el nodo se dio de baja; false si tenía OT abiertas o ya estaba de baja
+     */
+    boolean darDeBaja(int idNodo) throws SQLException;
 
     /** true si existe otro nodo con el mismo código (excluyendo idNodoExcluido). */
     boolean existeCodigo(String codigo, int idNodoExcluido) throws SQLException;
