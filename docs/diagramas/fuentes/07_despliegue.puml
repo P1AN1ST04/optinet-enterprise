@@ -1,0 +1,46 @@
+@startuml
+!include _estilo.iuml
+skinparam dpi 200
+title Diagrama de despliegue — OptiNet Enterprise v1.0
+
+node "PC cliente (estación de trabajo)\n<<device>>" as PC {
+  node "Windows 10/11 · Linux\n<<execution environment>>" as OS {
+    node "JDK / JRE 21 LTS\n<<execution environment>>" as JVM {
+      artifact "optinet-enterprise-1.0.0-\njar-with-dependencies.jar" as JAR
+      artifact "db.properties" as PROP
+    }
+  }
+}
+
+node "Servidor de base de datos\n<<device>>" as SRV {
+  node "Windows Server / Windows 10-11\n<<execution environment>>" as OS2 {
+    node "Microsoft SQL Server 2022\n<<execution environment>>" as SQL {
+      database "OptiNetDB" as DB
+      artifact "OptiNetDB.bak\n(respaldo restaurable)" as BAK
+      artifact "01_ddl.sql · 02_sp_triggers.sql\n03_seed.sql" as SCR
+    }
+  }
+}
+
+node "GitHub\n<<cloud>>" as GH {
+  artifact "Repositorio\nP1AN1ST04/optinet-enterprise" as REPO
+}
+
+JAR ..> PROP : <<lee>>
+PC -- SRV : TCP/IP · puerto 1433\nJDBC (mssql-jdbc, TLS\ntrustServerCertificate)
+BAK ..> DB : RESTORE DATABASE
+SCR ..> DB : crea esquema y datos
+REPO ..> JAR : mvn package\n(maven-assembly-plugin)
+
+note bottom of PC
+  Un nodo cliente por operador
+  (Administrador, NOC, Supervisor,
+  Técnico, Almacén). Pool HikariCP
+  de hasta 10 conexiones por cliente.
+end note
+note bottom of SRV
+  En la demostración académica el cliente
+  y el servidor pueden ser la misma PC
+  (localhost:1433).
+end note
+@enduml
