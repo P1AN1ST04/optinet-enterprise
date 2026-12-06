@@ -14,7 +14,7 @@ node "PC cliente (estación de trabajo)\n<<device>>" as PC {
 
 node "Servidor de base de datos\n<<device>>" as SRV {
   node "Windows Server / Windows 10-11\n<<execution environment>>" as OS2 {
-    node "Microsoft SQL Server 2022\n<<execution environment>>" as SQL {
+    node "Microsoft SQL Server 2025\n<<execution environment>>" as SQL {
       database "OptiNetDB" as DB
       artifact "OptiNetDB.bak\n(respaldo restaurable)" as BAK
       artifact "01_ddl.sql · 02_sp_triggers.sql\n03_seed.sql" as SCR

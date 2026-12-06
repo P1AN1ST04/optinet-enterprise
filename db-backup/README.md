@@ -7,7 +7,9 @@
 | `scripts/02_sp_triggers.sql` | Procedimientos almacenados, vistas y triggers de auditoría |
 | `scripts/03_seed.sql` | Datos de prueba: 540 estaciones base, usuarios, OT, tickets y repuestos |
 
-> **Versión del motor:** el `OptiNetDB.bak` se generó en SQL Server 2025 (17.x) a partir de los 3 scripts de esta carpeta, e incluye el trigger `trg_Nodo_ValidarBaja` (PR #25). Se restaura en SQL Server 2025 o posterior; no en versiones anteriores como 2022. Se verificó con `RESTORE VERIFYONLY ... WITH CHECKSUM` y con una restauración de prueba (540 nodos, 5 triggers).
+> **Motor:** el proyecto usa SQL Server 2025 (`MSSQL17`). Un backup de 2025 no se puede restaurar en SQL Server 2022 ni en versiones anteriores.
+
+> **Backup actual (OPT-27):** generado desde los 3 scripts de esta carpeta, incluye el trigger `trg_Nodo_ValidarBaja` (PR #25). Se verificó con `RESTORE VERIFYONLY ... WITH CHECKSUM` y con una restauración de prueba (540 nodos, 5 triggers).
 
 ## Opción 1: restaurar el backup
 
