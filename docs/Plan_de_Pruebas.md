@@ -16,7 +16,7 @@ Las pruebas se organizan en dos niveles:
 
 ## 2. Entorno y datos de prueba
 
-- JDK 21, IntelliJ IDEA 2025.3.6.1, SQL Server 2022.
+- JDK 21, IntelliJ IDEA 2025.3.6.1, SQL Server 2025.
 - Base de datos creada con `db-backup/scripts/01_ddl.sql`, `02_sp_triggers.sql` y `03_seed.sql`, en ese orden.
 - Usuarios de prueba (contraseña de todos: `OptiNet2026*`):
 

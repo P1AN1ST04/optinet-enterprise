@@ -1,6 +1,6 @@
 /* =====================================================================
    OptiNet Enterprise - Datos de prueba (seed)
-   Motor: Microsoft SQL Server 2022
+   Motor: Microsoft SQL Server 2025
    Tarea Linear: OPT-15
    Requiere: 01_ddl.sql y 02_sp_triggers.sql ejecutados antes, sobre una
    base de datos recién creada.
