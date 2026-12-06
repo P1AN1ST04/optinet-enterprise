@@ -24,7 +24,7 @@ package "optinet-enterprise-1.0.0-jar-with-dependencies.jar" {
   file "db.properties" as PROP
 }
 
-database "Microsoft SQL Server 2022" {
+database "Microsoft SQL Server 2025" {
   component "OptiNetDB\n12 tablas · 3 vistas" as DBT
   component "Procedimientos almacenados\nsp_RegistrarIntentoLogin, sp_CrearOrdenTrabajo,\nsp_CerrarOrdenTrabajo, sp_SalidaRepuesto,\nsp_EntradaRepuesto, sp_RegistrarTicket,\nsp_DesbloquearUsuario" as SP
   component "Triggers de auditoría\ntrg_Nodo / trg_OrdenTrabajo /\ntrg_Repuesto / trg_Ticket" as TRG
