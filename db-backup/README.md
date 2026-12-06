@@ -7,7 +7,7 @@
 | `scripts/02_sp_triggers.sql` | Procedimientos almacenados, vistas y triggers de auditoría |
 | `scripts/03_seed.sql` | Datos de prueba: 540 estaciones base, usuarios, OT, tickets y repuestos |
 
-> **Pendiente (OPT-27):** el `OptiNetDB.bak` final todavía no está en la carpeta. Debe generarse desde **SQL Server 2022** después de ejecutar los 3 scripts, con los pasos de la sección "Generar el backup".
+> **Pendiente (OPT-27):** el `OptiNetDB.bak` actual se generó en una instancia `MSSQL17` (SQL Server 2025), por lo que no se puede restaurar en SQL Server 2022. Hay que regenerarlo en SQL Server 2022 con los pasos de la sección "Generar el backup", después de integrar el PR #25 (agrega el trigger `trg_Nodo_ValidarBaja`).
 
 ## Opción 1: restaurar el backup
 

@@ -154,9 +154,31 @@ class NodoServiceTest {
         Nodo n = nodoValido();
         n.setIdNodo(10);
         when(nodoDAO.contarOrdenesAbiertas(10)).thenReturn(0);
+        when(nodoDAO.darDeBaja(10)).thenReturn(true);
 
         servicio.darDeBaja(n, supervisor);
 
         verify(nodoDAO).darDeBaja(10);
+    }
+
+    @Test
+    @DisplayName("OPT-32: si se abre una OT entre la validación y la baja, no se da de baja")
+    void bajaRechazadaPorLaBaseDeDatos() throws Exception {
+        Nodo n = nodoValido();
+        n.setIdNodo(10);
+        when(nodoDAO.contarOrdenesAbiertas(10)).thenReturn(0);
+        when(nodoDAO.darDeBaja(10)).thenReturn(false);
+
+        NegocioException e = assertThrows(NegocioException.class, () -> servicio.darDeBaja(n, supervisor));
+        assertTrue(e.getMessage().contains("No se pudo dar de baja"));
+    }
+
+    @Test
+    @DisplayName("El Ingeniero NOC no puede dar de baja nodos")
+    void nocNoDaDeBaja() throws Exception {
+        Nodo n = nodoValido();
+        n.setIdNodo(10);
+        assertThrows(NegocioException.class, () -> servicio.darDeBaja(n, noc));
+        verify(nodoDAO, never()).darDeBaja(anyInt());
     }
 }

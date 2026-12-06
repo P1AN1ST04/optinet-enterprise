@@ -77,7 +77,12 @@ public class NodoService {
             throw new NegocioException("No se puede dar de baja: el nodo tiene " + abiertas
                     + " orden(es) de trabajo abierta(s).");
         }
-        nodoDAO.darDeBaja(nodo.getIdNodo());
+        // Segunda barrera: el UPDATE es condicional; si entre la consulta y la baja
+        // se abrió una OT (u otro usuario ya dio de baja el nodo), no se aplica.
+        if (!nodoDAO.darDeBaja(nodo.getIdNodo())) {
+            throw new NegocioException("No se pudo dar de baja el nodo " + nodo.getCodigo()
+                    + ": tiene órdenes de trabajo abiertas o ya fue dado de baja. Actualice la lista.");
+        }
     }
 
     private static void normalizar(Nodo n) {

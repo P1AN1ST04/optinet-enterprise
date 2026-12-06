@@ -16,6 +16,8 @@ public enum Modulo {
             EnumSet.of(Rol.ADMINISTRADOR, Rol.SUPERVISOR_MANTENIMIENTO, Rol.JEFE_ALMACEN)),
     TICKETS("Tickets NOC", "Tickets.fxml",
             EnumSet.of(Rol.ADMINISTRADOR, Rol.INGENIERO_NOC, Rol.SUPERVISOR_MANTENIMIENTO)),
+    REPORTES("Reportes", "Reportes.fxml",
+            EnumSet.of(Rol.ADMINISTRADOR, Rol.INGENIERO_NOC, Rol.SUPERVISOR_MANTENIMIENTO)),
     AUDITORIA("Auditoría", "Auditoria.fxml",
             EnumSet.of(Rol.ADMINISTRADOR));
 

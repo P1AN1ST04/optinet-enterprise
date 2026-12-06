@@ -318,6 +318,35 @@ JOIN dbo.Nodo n ON n.IdNodo = t.IdNodo
 WHERE t.Estado NOT IN (N'Resuelto', N'Cerrado');
 GO
 
+-- Datos de confiabilidad por nodo en un periodo [@Desde, @Hasta) para MTTR, MTBF y disponibilidad.
+-- Fallas: OT correctivas creadas en el periodo. MinutosFuera: tiempo con una OT correctiva
+-- abierta, recortado al periodo (las abiertas cuentan hasta @Hasta). MinutosReparacion:
+-- duración de las correctivas cerradas dentro del periodo. El cálculo de los indicadores
+-- lo hace ReporteService (capa de servicio).
+CREATE OR ALTER FUNCTION dbo.fn_ConfiabilidadNodo (@Desde DATETIME2(0), @Hasta DATETIME2(0))
+RETURNS TABLE
+AS
+RETURN
+SELECT n.IdNodo, n.Codigo, n.Nombre, r.Nombre AS Region,
+       COUNT(CASE WHEN ot.FechaCreacion >= @Desde AND ot.FechaCreacion < @Hasta THEN 1 END) AS Fallas,
+       COUNT(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCierre >= @Desde AND ot.FechaCierre < @Hasta THEN 1 END) AS Reparadas,
+       ISNULL(SUM(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCierre >= @Desde AND ot.FechaCierre < @Hasta
+                       THEN DATEDIFF(MINUTE, ot.FechaCreacion, ot.FechaCierre) END), 0) AS MinutosReparacion,
+       ISNULL(SUM(CASE WHEN ot.IdOT IS NOT NULL
+                        AND ot.FechaCreacion < @Hasta
+                        AND ISNULL(ot.FechaCierre, @Hasta) > @Desde
+                       THEN DATEDIFF(MINUTE, GREATEST(ot.FechaCreacion, @Desde),
+                                             LEAST(ISNULL(ot.FechaCierre, @Hasta), @Hasta)) END), 0) AS MinutosFuera
+FROM dbo.Nodo n
+JOIN dbo.Region r ON r.IdRegion = n.IdRegion
+LEFT JOIN dbo.OrdenTrabajo ot
+       ON ot.IdNodo = n.IdNodo
+      AND ot.Tipo = N'Correctivo'
+      AND ot.Estado <> N'Cancelada'
+WHERE n.Activo = 1
+GROUP BY n.IdNodo, n.Codigo, n.Nombre, r.Nombre;
+GO
+
 /* =====================================================================
    6. TRIGGERS DE AUDITORÍA (INSERT, UPDATE y DELETE)
    Guardan en dbo.Auditoria los valores anteriores y nuevos en JSON.
@@ -406,6 +435,35 @@ BEGIN
            (SELECT x.* FROM inserted x WHERE x.IdTicket = i.IdTicket FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
     FROM inserted i
     FULL OUTER JOIN deleted d ON d.IdTicket = i.IdTicket;
+END
+GO
+
+/* =====================================================================
+   7. REGLAS DE INTEGRIDAD
+   ===================================================================== */
+
+/* OPT-32: un nodo con OT abiertas no puede darse de baja (Activo 1 -> 0),
+   aunque el UPDATE venga de otra herramienta distinta de la aplicación. */
+CREATE OR ALTER TRIGGER dbo.trg_Nodo_ValidarBaja
+ON dbo.Nodo
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(Activo) RETURN;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN deleted d ON d.IdNodo = i.IdNodo
+        WHERE d.Activo = 1 AND i.Activo = 0
+          AND EXISTS (SELECT 1 FROM dbo.OrdenTrabajo ot
+                      WHERE ot.IdNodo = i.IdNodo
+                        AND ot.Estado NOT IN (N'Cerrada', N'Cancelada'))
+    )
+    BEGIN
+        THROW 50031, N'No se puede dar de baja un nodo con órdenes de trabajo abiertas.', 1;
+    END
 END
 GO
 
