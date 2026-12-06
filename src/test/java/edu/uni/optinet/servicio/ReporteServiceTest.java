@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -169,17 +170,28 @@ class ReporteServiceTest {
     }
 
     @Test
-    @DisplayName("El CSV usa punto y coma, coma decimal y escapa los textos")
+    @DisplayName("El CSV usa punto y coma, coma decimal en es-ES y escapa los textos")
     void exportaCsv() throws Exception {
         when(dao.datosConfiabilidad(any(), any())).thenReturn(List.of(
                 new DatosConfiabilidad("EB-LIM-001", "Miraflores; sector 2", "Lima", 2, 2, 480, 480)));
-        String csv = servicio.aCsv(servicio.generar(desde, hasta, admin));
+        String csv = servicio.aCsv(servicio.generar(desde, hasta, admin), Locale.forLanguageTag("es-ES"));
 
         String[] lineas = csv.split("\n");
         assertEquals("Código;Nodo;Región;Fallas;MTTR (h);MTBF (h);Disponibilidad (%);Cumple meta 99,85 %", lineas[2]);
         assertEquals("EB-LIM-001;\"Miraflores; sector 2\";Lima;2;4,00;356,00;98,889;No", lineas[3]);
     }
 
+    @Test
+    @DisplayName("En es-PE el CSV usa punto decimal para que Excel lea los números")
+    void exportaCsvPuntoDecimal() throws Exception {
+        when(dao.datosConfiabilidad(any(), any())).thenReturn(List.of(
+                new DatosConfiabilidad("EB-LIM-001", "Miraflores", "Lima", 2, 2, 480, 480)));
+        String csv = servicio.aCsv(servicio.generar(desde, hasta, admin), Locale.forLanguageTag("es-PE"));
+
+        String[] lineas = csv.split("\n");
+        assertEquals("Código;Nodo;Región;Fallas;MTTR (h);MTBF (h);Disponibilidad (%);Cumple meta 99.85 %", lineas[2]);
+        assertEquals("EB-LIM-001;Miraflores;Lima;2;4.00;356.00;98.889;No", lineas[3]);
+    }
     @Test
     @DisplayName("El periodo por defecto son los últimos 90 días")
     void periodoPorDefecto() {
