@@ -12,7 +12,7 @@ control ":OrdenesTrabajoController" as C
 control ":OrdenTrabajoService" as S
 entity ":OrdenTrabajoDAOImpl" as D
 participant "ConexionBD\n(HikariCP)" as P
-database "SQL Server 2022\nOptiNetDB" as DB
+database "SQL Server 2025\nOptiNetDB" as DB
 
 U -> V : selecciona la OT, escribe el\ndiagnóstico y pulsa "Cerrar\nOT"
 V -> C : onCerrar()

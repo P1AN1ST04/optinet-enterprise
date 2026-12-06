@@ -1,6 +1,6 @@
 /* =====================================================================
    OptiNet Enterprise - Procedimientos almacenados, vistas y triggers
-   Motor: Microsoft SQL Server 2022
+   Motor: Microsoft SQL Server 2025
    Tarea Linear: OPT-14
    Requiere: 01_ddl.sql ejecutado antes.
    ===================================================================== */

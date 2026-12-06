@@ -1,6 +1,6 @@
 /* =====================================================================
    OptiNet Enterprise - Script DDL
-   Motor: Microsoft SQL Server 2022
+   Motor: Microsoft SQL Server 2025
    Curso: Ingeniería de Software CIB02 - FIEE UNI 2026-II
    Tarea Linear: OPT-6
 
