@@ -38,6 +38,7 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 | Órdenes de Trabajo | OT preventivas y correctivas con SLA por prioridad, asignación de cuadrilla, avance y cierre por el supervisor | Admin, NOC, Supervisor, Técnico (solo su cuadrilla) |
 | Inventario | Stock con alertas de reposición; entradas por guía de remisión y salidas **solo con OT abierta** | Admin, Jefe de Almacén, Supervisor (consulta) |
 | Tickets NOC | Incidencias P1–P4 con semáforo SLA, escalamiento y generación de la OT correctiva | Admin, NOC, Supervisor |
+| Reportes | MTTR, MTBF y disponibilidad de la red y de cada nodo por periodo, con meta de 99.85 % y exportación a Excel (CSV) | Admin, NOC, Supervisor |
 | Auditoría | Log de INSERT/UPDATE/DELETE (triggers), MTTR promedio y desbloqueo de cuentas | Admin |
 
 ## Usuarios de prueba
