@@ -12,7 +12,7 @@ control ":LoginController" as C
 control ":AuthService" as S
 entity ":UsuarioDAOImpl" as D
 participant "ConexionBD\n(HikariCP)" as P
-database "SQL Server 2022\nOptiNetDB" as DB
+database "SQL Server 2025\nOptiNetDB" as DB
 participant "Sesion" as SE
 
 U -> V : ingresa usuario y contraseña\ny pulsa "Ingresar"

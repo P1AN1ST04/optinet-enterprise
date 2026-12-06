@@ -22,7 +22,7 @@ Sistema de escritorio para la gestión de infraestructura de telecomunicaciones:
 | JDK | 21 (21.0.12) |
 | Interfaz | JavaFX 21 + FXML + CSS (Gluon Scene Builder) |
 | Arquitectura | MVC (paquetes modelo, vista, controlador y datos) + capa de servicio |
-| Base de datos | Microsoft SQL Server 2022, mediante JDBC (mssql-jdbc) y PreparedStatement |
+| Base de datos | Microsoft SQL Server 2025, mediante JDBC (mssql-jdbc) y PreparedStatement |
 | Pool de conexiones | HikariCP |
 | Build | Apache Maven |
 | IDE | IntelliJ IDEA 2025.3.6.1 |
@@ -69,7 +69,7 @@ optinet-enterprise/
 ## Backup de la base de datos
 
 - **Carpeta:** [`db-backup/`](db-backup/)
-- **Archivo:** `db-backup/OptiNetDB.bak` (backup nativo de SQL Server 2022)
+- **Archivo:** `db-backup/OptiNetDB.bak` (backup nativo de SQL Server 2025)
 - **Scripts:** `db-backup/scripts/` (DDL, procedimientos almacenados, triggers y datos de prueba)
 
 Para restaurar desde SSMS o T-SQL:
@@ -84,7 +84,7 @@ WITH REPLACE;
 
 ## Cómo ejecutar el proyecto
 
-1. Instalar **JDK 21** y **SQL Server 2022**.
+1. Instalar **JDK 21** y **SQL Server 2025**.
 2. Restaurar el backup `.bak`, o ejecutar en SSMS los scripts de `db-backup/scripts/` en orden (01, 02 y 03).
 3. Copiar `src/main/resources/db.properties.example` como `db.properties` en la misma carpeta y poner el usuario y la contraseña de su SQL Server.
 4. Abrir la carpeta del proyecto en IntelliJ IDEA (se detecta como proyecto Maven) y ejecutar la clase `edu.uni.optinet.Launcher`, o desde la terminal:
