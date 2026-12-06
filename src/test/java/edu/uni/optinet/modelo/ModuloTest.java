@@ -34,6 +34,16 @@ class ModuloTest {
     }
 
     @Test
+    @DisplayName("Reportes: Administrador, Ingeniero NOC y Supervisor")
+    void reportes() {
+        assertTrue(Modulo.REPORTES.permitidoPara(Rol.ADMINISTRADOR));
+        assertTrue(Modulo.REPORTES.permitidoPara(Rol.INGENIERO_NOC));
+        assertTrue(Modulo.REPORTES.permitidoPara(Rol.SUPERVISOR_MANTENIMIENTO));
+        assertFalse(Modulo.REPORTES.permitidoPara(Rol.TECNICO_CAMPO));
+        assertFalse(Modulo.REPORTES.permitidoPara(Rol.JEFE_ALMACEN));
+    }
+
+    @Test
     @DisplayName("Sin rol no hay acceso")
     void sinRol() {
         assertFalse(Modulo.NODOS.permitidoPara(null));
