@@ -57,6 +57,7 @@ Las pruebas se organizan en dos niveles:
 | CP-FUN-14 | Cierre de OT por el supervisor | `supervisor01` → OT en proceso → diagnóstico "Se reemplazó la RRU del sector 2" → Cerrar OT | "OT cerrada correctamente."; el nodo vuelve a "Activo" si no tiene otras OT abiertas | El supervisor cerró la OT correctamente ingresando el diagnóstico. El sistema cambió el estado de la OT a Cerrada y liberó el nodo. (Evidencia 14) | ✅ |
 | CP-FUN-15 | Registrar ticket NOC | `noc01` → Tickets → Nuevo: `EB-LIM-001`, P2, "Pérdida de enlace de microondas" | "Ticket registrado."; vencimiento SLA = apertura + 8 h | El ticket se registró correctamente con prioridad P2. Se verificó que el sistema calculó el SLA de 8 horas. (Evidencia 15) | ✅ |
 | CP-FUN-16 | Generar OT desde un ticket | Seleccionar el ticket de CP-FUN-15 → Generar OT correctiva | Se crea una OT correctiva P2 vinculada; el ticket pasa a "En Atención" | Se generó la OT correctiva P2 desde el ticket. El sistema cambió automáticamente el estado del ticket a 'En Atención'. (Evidencia 16) | ✅ |
+| CP-FUN-17 | Generar reporte de confiabilidad | `supervisor01`, módulo Reportes, periodo de los últimos 30 días → Generar → Exportar CSV | Muestra MTTR, MTBF y disponibilidad por nodo, marca los nodos bajo 99.85 % y el CSV abre en Excel con los mismos valores | Pendiente de ejecución sobre la aplicación. La lógica de cálculo está cubierta por `ReporteServiceTest` (11 pruebas) | ⏳ |
 
 ## 4. Pruebas de transacciones (SQL Server)
 
@@ -89,12 +90,12 @@ Las pruebas se organizan en dos niveles:
 
 | Tipo | Casos | ✅ Ejecutados | ❌ Fallos (Bugs) | ⏳ Pendientes con BD |
 | --- | --- | --- | --- | --- |
-| Funcionales | 16 | 16 | 0 | 0 |
+| Funcionales | 17 | 16 | 0 | 1 |
 | Transacciones | 5 | 5 | 0 | 0 |
 | Validaciones | 12 | 11 | 1 | 0 |
-| **Total** | **33** | **32** | **1** | **0** |
+| **Total** | **34** | **32** | **1** | **1** |
 
-Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** (`mvn test`, Evidencia 2).
+Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** en la ejecución registrada (`mvn test`, Evidencia 2). Tras integrar OPT-32 y OPT-33, la suite tiene **76 pruebas, 0 fallos** y 86 % de cobertura de líneas en la capa de servicio (JaCoCo, `mvn verify`).
 
 > **Nota:** El caso CP-VAL-04 falló (❌) detectando un bug crítico en la baja de nodos con OTs abiertas. Se reportó en la tarea `OPT-32` de Linear. La corrección está en el PR #25 (baja atómica en el DAO y trigger `trg_Nodo_ValidarBaja`); cuando se integre a `develop` hay que volver a ejecutar CP-VAL-04 y actualizar su resultado y la Evidencia 23.
 
