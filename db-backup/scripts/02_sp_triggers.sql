@@ -321,7 +321,8 @@ GO
 -- Datos de confiabilidad por nodo en un periodo [@Desde, @Hasta) para MTTR, MTBF y disponibilidad.
 -- Fallas: OT correctivas creadas en el periodo. MinutosFuera: tiempo con una OT correctiva
 -- abierta, recortado al periodo (las abiertas cuentan hasta @Hasta). MinutosReparacion:
--- duración de las correctivas cerradas dentro del periodo. El cálculo de los indicadores
+-- duración de las correctivas creadas y cerradas dentro del periodo (así una falla que empezó
+-- antes del periodo no suma al MTTR de un nodo con 0 fallas). El cálculo de los indicadores
 -- lo hace ReporteService (capa de servicio).
 CREATE OR ALTER FUNCTION dbo.fn_ConfiabilidadNodo (@Desde DATETIME2(0), @Hasta DATETIME2(0))
 RETURNS TABLE
@@ -329,8 +330,8 @@ AS
 RETURN
 SELECT n.IdNodo, n.Codigo, n.Nombre, r.Nombre AS Region,
        COUNT(CASE WHEN ot.FechaCreacion >= @Desde AND ot.FechaCreacion < @Hasta THEN 1 END) AS Fallas,
-       COUNT(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCierre >= @Desde AND ot.FechaCierre < @Hasta THEN 1 END) AS Reparadas,
-       ISNULL(SUM(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCierre >= @Desde AND ot.FechaCierre < @Hasta
+       COUNT(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCreacion >= @Desde AND ot.FechaCierre < @Hasta THEN 1 END) AS Reparadas,
+       ISNULL(SUM(CASE WHEN ot.Estado = N'Cerrada' AND ot.FechaCreacion >= @Desde AND ot.FechaCierre < @Hasta
                        THEN DATEDIFF(MINUTE, ot.FechaCreacion, ot.FechaCierre) END), 0) AS MinutosReparacion,
        ISNULL(SUM(CASE WHEN ot.IdOT IS NOT NULL
                         AND ot.FechaCreacion < @Hasta

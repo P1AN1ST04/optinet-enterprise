@@ -57,7 +57,7 @@ Las pruebas se organizan en dos niveles:
 | CP-FUN-14 | Cierre de OT por el supervisor | `supervisor01` → OT en proceso → diagnóstico "Se reemplazó la RRU del sector 2" → Cerrar OT | "OT cerrada correctamente."; el nodo vuelve a "Activo" si no tiene otras OT abiertas | El supervisor cerró la OT correctamente ingresando el diagnóstico. El sistema cambió el estado de la OT a Cerrada y liberó el nodo. (Evidencia 14) | ✅ |
 | CP-FUN-15 | Registrar ticket NOC | `noc01` → Tickets → Nuevo: `EB-LIM-001`, P2, "Pérdida de enlace de microondas" | "Ticket registrado."; vencimiento SLA = apertura + 8 h | El ticket se registró correctamente con prioridad P2. Se verificó que el sistema calculó el SLA de 8 horas. (Evidencia 15) | ✅ |
 | CP-FUN-16 | Generar OT desde un ticket | Seleccionar el ticket de CP-FUN-15 → Generar OT correctiva | Se crea una OT correctiva P2 vinculada; el ticket pasa a "En Atención" | Se generó la OT correctiva P2 desde el ticket. El sistema cambió automáticamente el estado del ticket a 'En Atención'. (Evidencia 16) | ✅ |
-| CP-FUN-17 | Generar reporte de confiabilidad | `supervisor01`, módulo Reportes, periodo de los últimos 30 días → Generar → Exportar CSV | Muestra MTTR, MTBF y disponibilidad por nodo, marca los nodos bajo 99.85 % y el CSV abre en Excel con los mismos valores | **❌ FALLO parcial:** Con el periodo 06/11/2026 a 06/12/2026 el reporte muestra disponibilidad de red 99.852 %, MTTR 28.41 h y MTBF 15207.55 h, con 26 fallas en 540 nodos y 26 nodos bajo la meta marcados en rojo (Evidencia 27). El CSV se exporta con los mismos valores, pero usa coma decimal: en un Windows con configuración es-PE (punto decimal) Excel lee 82,938 como 82938 y deja MTTR y MTBF como texto (Evidencia 28). Además, un nodo con 0 fallas en el periodo (`EB-LIM-087`) muestra MTTR 35.58 h porque su OT se abrió antes del periodo y se cerró dentro de él. | ❌ |
+| CP-FUN-17 | Generar reporte de confiabilidad | `supervisor01`, módulo Reportes, periodo de los últimos 30 días → Generar → Exportar CSV | Muestra MTTR, MTBF y disponibilidad por nodo, marca los nodos bajo 99.85 % y el CSV abre en Excel con los mismos valores | Con el periodo 06/11/2026 a 06/12/2026 el reporte muestra disponibilidad de red 99.853 %, MTTR 28.03 h y MTBF 15209.40 h, con 26 fallas en 540 nodos y 25 nodos bajo la meta marcados en rojo (Evidencia 27). El CSV exportado usa el separador decimal del sistema y Excel (es-PE) lo abre con los mismos valores como números (Evidencia 28). Se corrigió en el PR de OPT-33: antes el CSV usaba coma decimal y un nodo con 0 fallas en el periodo podía mostrar MTTR. | ✅ |
 
 ## 4. Pruebas de transacciones (SQL Server)
 
@@ -90,10 +90,10 @@ Las pruebas se organizan en dos niveles:
 
 | Tipo | Casos | ✅ Ejecutados | ❌ Fallos (Bugs) | ⏳ Pendientes con BD |
 | --- | --- | --- | --- | --- |
-| Funcionales | 17 | 16 | 1 | 0 |
+| Funcionales | 17 | 17 | 0 | 0 |
 | Transacciones | 5 | 5 | 0 | 0 |
 | Validaciones | 12 | 11 | 1 | 0 |
-| **Total** | **34** | **32** | **2** | **0** |
+| **Total** | **34** | **33** | **1** | **0** |
 
 Pruebas unitarias: **62 pruebas, 0 fallos, 0 errores** en la ejecución registrada (`mvn test`, Evidencia 2). Tras integrar OPT-32 y OPT-33, la suite tiene **76 pruebas, 0 fallos** y 86 % de cobertura de líneas en la capa de servicio (JaCoCo, `mvn verify`).
 
