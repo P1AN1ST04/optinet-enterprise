@@ -2,12 +2,14 @@
 
 | Archivo | Contenido |
 | --- | --- |
-| `OptiNetDB.bak` | Backup nativo de SQL Server 2025 de la versión final de la base de datos |
+| `OptiNetDB.bak` | Backup nativo de SQL Server 2025 (con `CHECKSUM`) de la versión final de la base de datos |
 | `scripts/01_ddl.sql` | Creación de la BD, tablas, PK, FK, restricciones e índices |
 | `scripts/02_sp_triggers.sql` | Procedimientos almacenados, vistas y triggers de auditoría |
 | `scripts/03_seed.sql` | Datos de prueba: 540 estaciones base, usuarios, OT, tickets y repuestos |
 
 > **Motor:** el proyecto usa SQL Server 2025 (`MSSQL17`). Un backup de 2025 no se puede restaurar en SQL Server 2022 ni en versiones anteriores.
+
+> **Backup actual (OPT-27):** generado desde los 3 scripts de esta carpeta, incluye el trigger `trg_Nodo_ValidarBaja` (PR #25). Se verificó con `RESTORE VERIFYONLY ... WITH CHECKSUM` y con una restauración de prueba (540 nodos, 5 triggers).
 
 ## Opción 1: restaurar el backup
 
@@ -27,12 +29,14 @@ Abrir cada archivo en SSMS y ejecutarlo completo (F5), **en este orden**:
 
 ## Generar el backup (.bak)
 
-Con la base creada desde los scripts, en SSMS sobre una instancia **SQL Server 2025**:
+Con la base creada desde los scripts, en SSMS sobre una instancia **SQL Server 2025**. Si se ejecutan los scripts con `sqlcmd`, agregar `-I` (QUOTED_IDENTIFIER ON, como SSMS) y `-f 65001` (UTF-8):
 
 ```sql
 BACKUP DATABASE OptiNetDB
 TO DISK = 'C:\Backups\OptiNetDB.bak'
-WITH FORMAT, INIT, NAME = 'OptiNetDB - Backup completo';
+WITH FORMAT, INIT, CHECKSUM, NAME = 'OptiNetDB - Backup completo';
+
+RESTORE VERIFYONLY FROM DISK = 'C:\Backups\OptiNetDB.bak' WITH CHECKSUM;
 ```
 
 Para comprobar que el archivo corresponde a `OptiNetDB`:
