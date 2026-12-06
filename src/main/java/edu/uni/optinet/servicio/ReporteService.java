@@ -2,6 +2,7 @@ package edu.uni.optinet.servicio;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DecimalFormatSymbols;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import edu.uni.optinet.datos.ReporteDAO;
 import edu.uni.optinet.modelo.DatosConfiabilidad;
@@ -114,19 +116,29 @@ public class ReporteService {
                 disponibilidad, disponibilidad.compareTo(META_DISPONIBILIDAD) >= 0);
     }
 
-    /** Exporta el reporte en CSV separado por punto y coma, que Excel abre directamente. */
+    /**
+     * Exporta el reporte en CSV separado por punto y coma, que Excel abre directamente.
+     * Los decimales usan el separador de la configuración regional del equipo, para que
+     * Excel los lea como números (por ejemplo, punto en es-PE y coma en es-ES).
+     */
     public String aCsv(ReporteConfiabilidad r) {
+        return aCsv(r, Locale.getDefault(Locale.Category.FORMAT));
+    }
+
+    /** Exporta el reporte en CSV con el separador decimal de la configuración regional indicada. */
+    public String aCsv(ReporteConfiabilidad r, Locale locale) {
+        char dec = DecimalFormatSymbols.getInstance(locale).getDecimalSeparator();
         StringBuilder sb = new StringBuilder();
         sb.append("Reporte de confiabilidad OptiNet Enterprise;").append(r.desde()).append(" a ").append(r.hasta()).append('\n');
-        sb.append("Red;;;").append(r.totalFallas()).append(';').append(num(r.mttrHoras())).append(';')
-          .append(num(r.mtbfHoras())).append(';').append(num(r.disponibilidad())).append(';')
+        sb.append("Red;;;").append(r.totalFallas()).append(';').append(num(r.mttrHoras(), dec)).append(';')
+          .append(num(r.mtbfHoras(), dec)).append(';').append(num(r.disponibilidad(), dec)).append(';')
           .append(r.nodosBajoMeta()).append(" nodos bajo la meta\n");
         sb.append("Código;Nodo;Región;Fallas;MTTR (h);MTBF (h);Disponibilidad (%);Cumple meta ")
-          .append(num(META_DISPONIBILIDAD)).append(" %\n");
+          .append(num(META_DISPONIBILIDAD, dec)).append(" %\n");
         for (IndicadorNodo n : r.nodos()) {
             sb.append(campo(n.codigo())).append(';').append(campo(n.nombre())).append(';').append(campo(n.region())).append(';')
-              .append(n.fallas()).append(';').append(num(n.mttrHoras())).append(';').append(num(n.mtbfHoras())).append(';')
-              .append(num(n.disponibilidad())).append(';').append(n.cumpleMeta() ? "Sí" : "No").append('\n');
+              .append(n.fallas()).append(';').append(num(n.mttrHoras(), dec)).append(';').append(num(n.mtbfHoras(), dec)).append(';')
+              .append(num(n.disponibilidad(), dec)).append(';').append(n.cumpleMeta() ? "Sí" : "No").append('\n');
         }
         return sb.toString();
     }
@@ -154,8 +166,8 @@ public class ReporteService {
         return BigDecimal.valueOf(parte).multiply(CIEN).divide(BigDecimal.valueOf(total), 3, RoundingMode.HALF_UP);
     }
 
-    private static String num(BigDecimal v) {
-        return v == null ? "" : v.toPlainString().replace('.', ',');
+    private static String num(BigDecimal v, char dec) {
+        return v == null ? "" : v.toPlainString().replace('.', dec);
     }
 
     private static String campo(String texto) {
