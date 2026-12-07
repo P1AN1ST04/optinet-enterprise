@@ -1,0 +1,172 @@
+@startuml
+title Diagrama de clases del dominio — paquete edu.uni.optinet.modelo
+hide empty methods
+
+enum Rol <<enum>> {
+  ADMINISTRADOR
+  INGENIERO_NOC
+  SUPERVISOR_MANTENIMIENTO
+  TECNICO_CAMPO
+  JEFE_ALMACEN
+  --
+  - nombre : String
+  + getNombre() : String
+  + {static} desdeNombre(nombre : String) : Rol
+}
+
+enum Modulo <<enum>> {
+  NODOS
+  ORDENES_TRABAJO
+  INVENTARIO
+  TICKETS
+  AUDITORIA
+  --
+  - titulo : String
+  - vista : String
+  - rolesPermitidos : Set<Rol>
+  + permitidoPara(rol : Rol) : boolean
+}
+
+enum EstadoSLA <<enum>> {
+  EN_PLAZO
+  POR_VENCER
+  VENCIDO
+  CUMPLIDO
+  INCUMPLIDO
+  --
+  + {static} calcular(inicio, limite, cierre, ahora) : EstadoSLA
+}
+
+class Usuario {
+  - idUsuario : int
+  - nombreUsuario : String
+  - passwordHash : String
+  - nombreCompleto : String
+  - email : String
+  - rol : Rol
+  - idCuadrilla : Integer
+  - intentosFallidos : int
+  - bloqueado : boolean
+  - activo : boolean
+}
+
+class Cuadrilla <<record>> {
+  idCuadrilla : int
+  nombre : String
+  region : String
+}
+
+class Region <<record>> {
+  idRegion : int
+  nombre : String
+}
+
+class Nodo {
+  - idNodo : int
+  - codigo : String
+  - nombre : String
+  - idRegion : int
+  - tipoNodo : String
+  - tecnologia : String
+  - latitud : BigDecimal
+  - longitud : BigDecimal
+  - altitud : BigDecimal
+  - alturaTorre : BigDecimal
+  - tipoEnergia : String
+  - estado : String
+  - fechaInstalacion : LocalDate
+}
+
+class Ticket {
+  - idTicket : int
+  - codigo : String
+  - idNodo : int
+  - titulo : String
+  - descripcion : String
+  - severidad : String  «P1..P4»
+  - estado : String
+  - fechaApertura : LocalDateTime
+  - fechaVencimientoSLA : LocalDateTime
+  - fechaCierre : LocalDateTime
+  - registradoPor : String
+  + estaAbierto() : boolean
+}
+
+class OrdenTrabajo {
+  - idOT : int
+  - codigo : String
+  - idNodo : int
+  - idTicket : Integer
+  - tipo : String  «Preventivo/Correctivo»
+  - prioridad : String  «P1..P4»
+  - estado : String
+  - descripcion : String
+  - diagnostico : String
+  - idCuadrilla : Integer
+  - fechaCreacion : LocalDateTime
+  - fechaLimiteSLA : LocalDateTime
+  - fechaInicio : LocalDateTime
+  - fechaCierre : LocalDateTime
+  + estaAbierta() : boolean
+}
+
+class Repuesto {
+  - idRepuesto : int
+  - codigoParte : String
+  - descripcion : String
+  - familia : String
+  - unidadMedida : String
+  - stockActual : int
+  - stockMinimo : int
+  - puntoReorden : int
+  - costoUnitario : BigDecimal
+  + getAlerta() : String
+}
+
+class MovimientoInventario <<record>> {
+  fecha : LocalDateTime
+  tipo : String  «Entrada/Salida»
+  cantidad : int
+  codigoOT : String
+  numeroSerie : String
+  numeroLote : String
+  guiaRemision : String
+  usuario : String
+  observacion : String
+}
+
+class RegistroAuditoria <<record>> {
+  fecha : LocalDateTime
+  tabla : String
+  operacion : String
+  idRegistro : String
+  usuarioApp : String
+  usuarioBD : String
+  valoresAnteriores : String
+  valoresNuevos : String
+}
+
+class EstadoCuenta <<record>> {
+  intentosFallidos : int
+  bloqueado : boolean
+}
+
+Usuario "*" --> "1" Rol : tiene
+Usuario "*" --> "0..1" Cuadrilla : pertenece a
+Modulo "*" ..> "1..*" Rol : permite
+Cuadrilla "*" --> "1" Region : opera en
+Nodo "*" --> "1" Region : ubicado en
+Ticket "*" --> "1" Nodo : afecta a
+OrdenTrabajo "*" --> "1" Nodo : se ejecuta en
+OrdenTrabajo "0..*" --> "0..1" Ticket : atiende
+OrdenTrabajo "*" --> "0..1" Cuadrilla : asignada a
+OrdenTrabajo "*" --> "1" Usuario : creada por
+OrdenTrabajo "*" --> "0..1" Usuario : cerrada por
+Ticket "*" --> "1" Usuario : registrado por
+MovimientoInventario "*" --> "1" Repuesto : mueve
+MovimientoInventario "*" --> "0..1" OrdenTrabajo : salida vinculada a
+MovimientoInventario "*" --> "1" Usuario : registrado por
+Ticket ..> EstadoSLA
+OrdenTrabajo ..> EstadoSLA
+Usuario ..> EstadoCuenta
+@enduml

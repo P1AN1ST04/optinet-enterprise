@@ -1,0 +1,100 @@
+@startuml
+title Diagrama de paquetes — Arquitectura MVC + Servicio + DAO de OptiNet Enterprise
+hide members
+hide circle
+
+package "resources: edu/uni/optinet/vista  «Vista»" as vista {
+  class "Login.fxml" as f1
+  class "Principal.fxml" as f2
+  class "Nodos.fxml" as f3
+  class "OrdenesTrabajo.fxml" as f4
+  class "Inventario.fxml" as f5
+  class "Tickets.fxml" as f6
+  class "Auditoria.fxml" as f7
+  class "css/estilos.css" as f8
+}
+
+package "edu.uni.optinet.controlador  «Controlador»" as ctrl {
+  class LoginController
+  class PrincipalController
+  class NodosController
+  class OrdenesTrabajoController
+  class InventarioController
+  class TicketsController
+  class AuditoriaController
+  class Navegacion
+}
+
+package "edu.uni.optinet.servicio  «Lógica de negocio»" as srv {
+  class AuthService
+  class NodoService
+  class OrdenTrabajoService
+  class InventarioService
+  class TicketService
+  class AuditoriaService
+  class Sesion
+  class ResultadoLogin
+  class NegocioException
+}
+
+package "edu.uni.optinet.datos  «Acceso a datos — interfaces DAO»" as dat {
+  class UsuarioDAO
+  class NodoDAO
+  class OrdenTrabajoDAO
+  class RepuestoDAO
+  class TicketDAO
+  class AuditoriaDAO
+  class ConexionBD
+}
+
+package "edu.uni.optinet.datos.impl  «Implementaciones JDBC»" as impl {
+  class UsuarioDAOImpl
+  class NodoDAOImpl
+  class OrdenTrabajoDAOImpl
+  class RepuestoDAOImpl
+  class TicketDAOImpl
+  class AuditoriaDAOImpl
+}
+
+package "edu.uni.optinet.modelo  «Modelo / Dominio»" as mod {
+  class Usuario
+  class Rol
+  class Modulo
+  class Nodo
+  class Region
+  class OrdenTrabajo
+  class Cuadrilla
+  class Ticket
+  class Repuesto
+  class MovimientoInventario
+  class RegistroAuditoria
+  class EstadoSLA
+  class EstadoCuenta
+}
+
+package "edu.uni.optinet (raíz)" as root {
+  class MainApp
+  class Launcher
+}
+
+package "Dependencias Maven" as ext {
+  class "JavaFX 21.0.5" as jfx
+  class "jBCrypt 0.4" as bcr
+  class "HikariCP 5.1.0" as hik
+  class "mssql-jdbc 12.8.1" as jdbc
+}
+
+root ..> vista : <<carga>>
+vista ..> ctrl : fx:controller
+ctrl ..> srv : <<usa>>
+ctrl ..> impl : <<crea>> (inyecta\nDAO en los servicios)
+srv ..> dat : <<usa interfaces>>
+impl ..> dat : <<implementa>>
+srv ..> mod : <<usa>>
+dat ..> mod : <<usa>>
+ctrl ..> mod : <<usa>>
+ctrl ..> jfx
+srv ..> bcr
+dat ..> hik
+hik ..> jdbc
+@enduml

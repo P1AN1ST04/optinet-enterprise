@@ -1,0 +1,60 @@
+@startuml
+title Diagrama de secuencia — Iniciar sesión (Login con BCrypt y bloqueo)
+autonumber
+actor "Usuario" as U
+boundary "Login.fxml" as V
+control ":LoginController" as C
+control ":AuthService" as S
+entity ":UsuarioDAOImpl" as D
+participant "ConexionBD\n(HikariCP)" as P
+database "SQL Server 2025\nOptiNetDB" as DB
+participant "Sesion" as SE
+
+U -> V : ingresa usuario y contraseña\ny pulsa "Ingresar"
+V -> C : onIngresar()
+C -> S : autenticar(nombreUsuario,\nclave)
+alt campos vacíos
+  S --> C : ResultadoLogin.incompleto()
+  C -> V : lblMensaje = "Ingrese usuario\ny contraseña."
+else datos completos
+  S -> D : buscarPorNombreUsuario(nombre)
+  D -> P : obtener()
+  P --> D : Connection
+  D -> DB : SELECT ... FROM Usuario JOIN\nRol\nWHERE NombreUsuario = ?\n(PreparedStatement)
+  DB --> D : fila del usuario
+  D --> S : Optional<Usuario>
+  alt usuario no existe o inactivo
+    S -> S : verificarClave(clave,\nHASH_FICTICIO)
+    S -> D : registrarIntento(nombre,\nfalse, equipo)
+    D -> DB : {call\nsp_RegistrarIntentoLogin(?,?,?)}
+    S --> C : ResultadoLogin.invalido()
+  else cuenta bloqueada
+    S -> D : registrarIntento(nombre,\nfalse, equipo)
+    D -> DB : {call\nsp_RegistrarIntentoLogin(?,?,?)}
+    S --> C : ResultadoLogin.bloqueado()
+  else usuario activo
+    S -> S : verificarClave(clave,\npasswordHash)\nBCrypt.checkpw (costo 12)
+    S -> D : registrarIntento(nombre,\nclaveCorrecta, equipo)
+    D -> DB : {call\nsp_RegistrarIntentoLogin(?,?,?)}
+    note right of DB
+      Inserta en LogAcceso.
+      Si falla: IntentosFallidos + 1;
+      al 3.er intento Bloqueado = 1.
+      Si acierta: reinicia el contador.
+    end note
+    DB --> D : IntentosFallidos, Bloqueado
+    D --> S : EstadoCuenta
+    alt clave correcta
+      S -> SE : iniciar(usuario)
+      SE -> P : setUsuarioApp(nombreUsuario)
+      note right of P : SESSION_CONTEXT 'usuario_app'\nusado por los triggers de auditoría
+      S --> C : ResultadoLogin.exitoso(usuario)
+      C -> V : Navegacion.cambiarEscena("Principal.fxml")
+      V --> U : menú principal según su rol\n(RBAC)
+    else clave incorrecta
+      S --> C : invalido() o bloqueado() (3.er\nintento)
+      C -> V : muestra mensaje y limpia la\ncontraseña
+    end
+  end
+end
+@enduml
