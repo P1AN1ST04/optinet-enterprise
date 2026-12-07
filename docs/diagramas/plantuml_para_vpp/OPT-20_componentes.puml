@@ -1,0 +1,53 @@
+@startuml
+title Diagrama de componentes — OptiNet Enterprise v1.0
+
+package "optinet-enterprise-1.0.0-jar-with-dependencies.jar" {
+  component "Presentación JavaFX\n(vistas FXML + CSS)" as UI
+  component "Controladores\n(controlador.*)" as CTRL
+  package "Módulos de negocio (servicio.*)" {
+    component "Autenticación y RBAC\nAuthService · Sesion" as AUTH
+    component "Gestión de Nodos\nNodoService" as NOD
+    component "Órdenes de Trabajo\nOrdenTrabajoService" as OT
+    component "Inventario\nInventarioService" as INV
+    component "Tickets NOC\nTicketService" as TCK
+    component "Auditoría y KPI\nAuditoriaService" as AUD
+  }
+  component "Acceso a datos\n(datos.* / datos.impl.*)" as DAO
+  interface "UsuarioDAO\nNodoDAO\nOrdenTrabajoDAO\nRepuestoDAO\nTicketDAO\nAuditoriaDAO" as IDAO
+  component "ConexionBD" as CON
+  component "HikariCP 5.1.0\n(pool de conexiones)" as HIK
+  component "jBCrypt 0.4" as BC
+  component "mssql-jdbc 12.8.1\n(driver JDBC)" as DRV
+  file "db.properties" as PROP
+}
+
+database "Microsoft SQL Server 2025" {
+  component "OptiNetDB\n12 tablas · 3 vistas" as DBT
+  component "Procedimientos almacenados\nsp_RegistrarIntentoLogin, sp_CrearOrdenTrabajo,\nsp_CerrarOrdenTrabajo, sp_SalidaRepuesto,\nsp_EntradaRepuesto, sp_RegistrarTicket,\nsp_DesbloquearUsuario" as SP
+  component "Triggers de auditoría\ntrg_Nodo / trg_OrdenTrabajo /\ntrg_Repuesto / trg_Ticket" as TRG
+}
+
+UI --> CTRL : eventos (onAction)
+CTRL --> AUTH
+CTRL --> NOD
+CTRL --> OT
+CTRL --> INV
+CTRL --> TCK
+CTRL --> AUD
+AUTH --> BC : hash / verificación
+DAO -up- IDAO
+AUTH --> IDAO
+NOD --> IDAO
+OT --> IDAO
+INV --> IDAO
+TCK --> IDAO
+AUD --> IDAO
+DAO --> CON
+CON --> HIK
+CON ..> PROP : lee url, usuario, clave
+HIK --> DRV
+DRV --> SP : TDS / TCP 1433
+DRV --> DBT : PreparedStatement
+SP --> DBT
+DBT --> TRG : AFTER INSERT/UPDATE/DELETE
+@enduml

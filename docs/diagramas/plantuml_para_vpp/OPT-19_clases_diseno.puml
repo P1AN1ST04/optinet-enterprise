@@ -1,0 +1,183 @@
+@startuml
+title Diagrama de clases de diseño — capas Controlador, Servicio y DAO
+hide empty fields
+
+package controlador {
+  class LoginController {
+    - onIngresar()
+  }
+  class PrincipalController {
+    + initialize()
+    - abrirModulo(m : Modulo)
+    - onCerrarSesion()
+  }
+  class NodosController {
+    - onGuardar()
+    - onDarDeBaja()
+    - onFiltrar()
+  }
+  class OrdenesTrabajoController {
+    - onCrear()
+    - onAsignar()
+    - onIniciar()
+    - onCerrar()
+  }
+  class InventarioController {
+    - onRegistrar()
+    - onFiltrar()
+  }
+  class TicketsController {
+    - onRegistrar()
+    - onGenerarOT()
+  }
+  class AuditoriaController {
+    - onDesbloquear()
+  }
+  class Navegacion <<utilitaria>> {
+    ~ {static} cargar(vista) : Parent
+    ~ {static} cambiarEscena(...)
+    ~ {static} mostrarError(msg, e)
+  }
+}
+
+package servicio {
+  class AuthService {
+    + COSTO_BCRYPT = 12
+    + autenticar(usuario, clave) : ResultadoLogin
+    + cerrarSesion()
+    + {static} generarHash(clave) : String
+  }
+  class NodoService {
+    + buscar(texto, idRegion, tecnologia)
+    + guardar(nodo, usuario)
+    + darDeBaja(nodo, usuario)
+    + puedeEditar(usuario) : boolean
+  }
+  class OrdenTrabajoService {
+    + listar(usuario, estado, soloAbiertas)
+    + crear(codigoNodo, tipo, prioridad, desc, cuadrilla, usuario) : int
+    + asignarCuadrilla(ot, cuadrilla, usuario)
+    + cambiarEstado(ot, nuevoEstado, usuario)
+    + cerrar(ot, diagnostico, usuario)
+    + estadoSLA(ot) : EstadoSLA
+  }
+  class InventarioService {
+    + buscar(texto, familia)
+    + registrarSalida(rep, cant, ot, serie, lote, obs, usuario) : int
+    + registrarEntrada(rep, cant, guia, lote, obs, usuario) : int
+  }
+  class TicketService {
+    + registrar(codigoNodo, titulo, desc, severidad, usuario) : int
+    + cambiarEstado(t, estado, usuario)
+    + generarOrden(t, cuadrilla, usuario) : int
+  }
+  class AuditoriaService {
+    + listar(tabla, usuario)
+    + mttrPromedioHoras() : BigDecimal
+    + desbloquear(bloqueado, usuario)
+  }
+  class Sesion <<final>> {
+    - {static} usuarioActual : Usuario
+    ~ {static} iniciar(u : Usuario)
+    + {static} cerrar()
+    + {static} usuarioRequerido() : Usuario
+    + {static} puedeAcceder(m : Modulo) : boolean
+  }
+  class ResultadoLogin <<record>> {
+    tipo : Tipo
+    usuario : Usuario
+    mensaje : String
+    + esExitoso() : boolean
+  }
+  class NegocioException {
+    + {static} desde(e : SQLException)
+  }
+}
+
+package datos {
+  interface UsuarioDAO {
+    buscarPorNombreUsuario(nombre) : Optional<Usuario>
+    registrarIntento(nombre, exitoso, equipo) : EstadoCuenta
+  }
+  interface NodoDAO {
+    listar(...)
+    insertar(n)
+    actualizar(n)
+    darDeBaja(id)
+    existeCodigo(...)
+    contarOrdenesAbiertas(id)
+  }
+  interface OrdenTrabajoDAO {
+    listar(...)
+    crear(ot, idUsuario) : int
+    asignarCuadrilla(idOT, idCuadrilla)
+    cambiarEstado(idOT, estado)
+    cerrar(idOT, idSupervisor, diagnostico)
+  }
+  interface RepuestoDAO {
+    listar(...)
+    registrarSalida(...) : int
+    registrarEntrada(...) : int
+    listarMovimientos(...)
+  }
+  interface TicketDAO {
+    listar(...)
+    registrar(...) : int
+    cambiarEstado(...)
+  }
+  interface AuditoriaDAO {
+    listar(tabla, limite)
+    mttrPromedioHoras()
+    desbloquear(idUsuario)
+  }
+  class ConexionBD <<final>> {
+    - {static} pool : HikariDataSource
+    + {static} obtener() : Connection
+    + {static} setUsuarioApp(nombre)
+    + {static} cerrar()
+  }
+  package impl {
+    class UsuarioDAOImpl
+    class NodoDAOImpl
+    class OrdenTrabajoDAOImpl
+    class RepuestoDAOImpl
+    class TicketDAOImpl
+    class AuditoriaDAOImpl
+  }
+}
+
+LoginController --> AuthService
+NodosController --> NodoService
+OrdenesTrabajoController --> OrdenTrabajoService
+InventarioController --> InventarioService
+TicketsController --> TicketService
+AuditoriaController --> AuditoriaService
+PrincipalController ..> Sesion
+LoginController ..> Navegacion
+PrincipalController ..> Navegacion
+
+AuthService --> UsuarioDAO
+AuthService ..> Sesion : iniciar()
+AuthService ..> ResultadoLogin
+NodoService --> NodoDAO
+OrdenTrabajoService --> OrdenTrabajoDAO
+InventarioService --> RepuestoDAO
+InventarioService --> OrdenTrabajoDAO
+TicketService --> TicketDAO
+TicketService --> OrdenTrabajoDAO
+AuditoriaService --> AuditoriaDAO
+Sesion ..> ConexionBD : setUsuarioApp()
+
+UsuarioDAOImpl ..|> UsuarioDAO
+NodoDAOImpl ..|> NodoDAO
+OrdenTrabajoDAOImpl ..|> OrdenTrabajoDAO
+RepuestoDAOImpl ..|> RepuestoDAO
+TicketDAOImpl ..|> TicketDAO
+AuditoriaDAOImpl ..|> AuditoriaDAO
+UsuarioDAOImpl ..> ConexionBD
+NodoDAOImpl ..> ConexionBD
+OrdenTrabajoDAOImpl ..> ConexionBD
+RepuestoDAOImpl ..> ConexionBD
+TicketDAOImpl ..> ConexionBD
+AuditoriaDAOImpl ..> ConexionBD
+@enduml
