@@ -1,0 +1,45 @@
+title Cerrar Orden de Trabajo (Supervisor)
+actor Supervisor
+participant OrdenesTrabajo.fxml
+participant OrdenesTrabajoController
+participant OrdenTrabajoService
+participant OrdenTrabajoDAOImpl
+participant ConexionBD
+participant OptiNetDB
+Supervisor->OrdenesTrabajo.fxml: selecciona la OT, escribe el diagnostico y pulsa Cerrar OT
+OrdenesTrabajo.fxml->OrdenesTrabajoController: onCerrar()
+OrdenesTrabajoController->Supervisor: confirmar cierre de la OT
+Supervisor-->OrdenesTrabajoController: Aceptar
+OrdenesTrabajoController->OrdenTrabajoService: cerrar(ot, diagnostico, usuario)
+OrdenTrabajoService->OrdenTrabajoService: puedeGestionar(usuario)
+OrdenTrabajoService->OrdenTrabajoService: validarAbierta(ot)
+OrdenTrabajoService->OrdenTrabajoService: validarTexto(diagnostico) minimo 10 caracteres
+alt alguna validacion falla
+OrdenTrabajoService-->OrdenesTrabajoController: throw NegocioException
+OrdenesTrabajoController->OrdenesTrabajo.fxml: mensaje de error
+else validaciones correctas
+OrdenTrabajoService->OrdenTrabajoDAOImpl: cerrar(idOT, idSupervisor, diagnostico)
+OrdenTrabajoDAOImpl->ConexionBD: obtener()
+ConexionBD-->OrdenTrabajoDAOImpl: Connection
+OrdenTrabajoDAOImpl->OptiNetDB: sp_CerrarOrdenTrabajo(?, ?, ?)
+OptiNetDB->OptiNetDB: valida diagnostico y rol del supervisor
+alt diagnostico vacio, rol no autorizado, OT inexistente o cerrada
+OptiNetDB-->OrdenTrabajoDAOImpl: THROW 50030..50033 (SQLException)
+OrdenTrabajoDAOImpl-->OrdenTrabajoService: SQLException
+OrdenTrabajoService-->OrdenesTrabajoController: throw NegocioException.desde(e)
+OrdenesTrabajoController->OrdenesTrabajo.fxml: muestra el mensaje del procedimiento
+else datos validos
+OptiNetDB->OptiNetDB: BEGIN TRAN y SELECT WITH (UPDLOCK, ROWLOCK)
+OptiNetDB->OptiNetDB: UPDATE OrdenTrabajo SET Estado = Cerrada
+OptiNetDB->OptiNetDB: UPDATE Nodo SET Estado = Activo si no hay otras OT abiertas
+OptiNetDB->OptiNetDB: UPDATE Ticket SET Estado = Resuelto si la OT nace de un ticket
+OptiNetDB->OptiNetDB: triggers de auditoria INSERT INTO Auditoria
+OptiNetDB->OptiNetDB: COMMIT (XACT_ABORT ON)
+OptiNetDB-->OrdenTrabajoDAOImpl: OK
+OrdenTrabajoDAOImpl-->OrdenTrabajoService: void
+OrdenTrabajoService-->OrdenesTrabajoController: void
+OrdenesTrabajoController->OrdenesTrabajoController: cargarTabla() y reselecciona la OT
+OrdenesTrabajoController->OrdenesTrabajo.fxml: OT cerrada correctamente
+OrdenesTrabajo.fxml-->Supervisor: OT en estado Cerrada con SLA Cumplido o Fuera de SLA
+end
+end

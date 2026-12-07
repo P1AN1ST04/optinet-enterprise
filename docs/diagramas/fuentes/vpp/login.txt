@@ -1,0 +1,50 @@
+title Iniciar sesion (Login con BCrypt y bloqueo)
+actor Usuario
+participant Login.fxml
+participant LoginController
+participant AuthService
+participant UsuarioDAOImpl
+participant ConexionBD
+participant OptiNetDB
+participant Sesion
+Usuario->Login.fxml: ingresa usuario y clave y pulsa Ingresar
+Login.fxml->LoginController: onIngresar()
+LoginController->AuthService: autenticar(nombreUsuario, clave)
+alt campos vacios
+AuthService-->LoginController: ResultadoLogin.incompleto()
+LoginController->Login.fxml: muestra "Ingrese usuario y contrasena"
+else datos completos
+AuthService->UsuarioDAOImpl: buscarPorNombreUsuario(nombre)
+UsuarioDAOImpl->ConexionBD: obtener()
+ConexionBD-->UsuarioDAOImpl: Connection
+UsuarioDAOImpl->OptiNetDB: SELECT Usuario JOIN Rol WHERE NombreUsuario = ?
+OptiNetDB-->UsuarioDAOImpl: fila del usuario
+UsuarioDAOImpl-->AuthService: Optional<Usuario>
+alt usuario no existe o inactivo
+AuthService->AuthService: verificarClave(clave, HASH_FICTICIO)
+AuthService->UsuarioDAOImpl: registrarIntento(nombre, false, equipo)
+UsuarioDAOImpl->OptiNetDB: sp_RegistrarIntentoLogin
+AuthService-->LoginController: ResultadoLogin.invalido()
+else cuenta bloqueada
+AuthService->UsuarioDAOImpl: registrarIntento(nombre, false, equipo)
+UsuarioDAOImpl->OptiNetDB: sp_RegistrarIntentoLogin
+AuthService-->LoginController: ResultadoLogin.bloqueado()
+else usuario activo
+AuthService->AuthService: verificarClave(clave, passwordHash) BCrypt costo 12
+AuthService->UsuarioDAOImpl: registrarIntento(nombre, claveCorrecta, equipo)
+UsuarioDAOImpl->OptiNetDB: sp_RegistrarIntentoLogin
+note right of OptiNetDB: Inserta en LogAcceso; al 3er fallo Bloqueado = 1
+OptiNetDB-->UsuarioDAOImpl: IntentosFallidos, Bloqueado
+UsuarioDAOImpl-->AuthService: EstadoCuenta
+alt clave correcta
+AuthService->Sesion: iniciar(usuario)
+Sesion->ConexionBD: setUsuarioApp(nombreUsuario)
+AuthService-->LoginController: ResultadoLogin.exitoso(usuario)
+LoginController->Login.fxml: Navegacion.cambiarEscena(Principal.fxml)
+Login.fxml-->Usuario: menu principal segun su rol (RBAC)
+else clave incorrecta
+AuthService-->LoginController: invalido() o bloqueado() al 3er intento
+LoginController->Login.fxml: muestra mensaje y limpia la contrasena
+end
+end
+end
